@@ -2,6 +2,10 @@
 let depth=true,zh=false,mode='flood',layout='split',layer=2,left=0,right=2,ratio=.50,labels=true;
 let W=0,H=0,dpi=1,view,scaleY,lon=114,lat=30.25,span=7.2,place=1,scope=0,noticeTimer;
 let pin=null,hover=null,seq=0;
+// Author-selected planning proxy on reaches intersecting Tokyo Metropolis (MLIT N03).
+// Values come from the same parameter tiles as the rest of the network.
+const tokyoReaches=new Set([5746142,5747941,5747942,5747943,5749741,5749743,5751542,5751543,5751544,5753343,5753344,5755142,5755143,5755144,5756942,5756943,5758742]);
+const reviewViews={tokyo:[139.62,35.68,1.84],london:[-.115,51.505,1.5]};
 const ctx=$('map').getContext('2d',{alpha:false});
 const T=(en,cn)=>zh?cn:en;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -86,6 +90,7 @@ function ui(){
  $('guide').textContent=flood?(split?T('Pan and zoom both maps together. Select a point to compare flood extent.','两张地图同步平移和缩放。点击任意位置，比较各情景的淹没状态。'):T('Drag the divider to reveal each scenario. Select a point to compare.','左右拖动分界线，点击地图比较同一像元的淹没状态。')):(layer===4?T('Select a pixel to check its position relative to the levee.','点击像元查看静态分区。'):T('Choose a layer, then select a river reach to inspect its parameters.','切换图层，点击河段查看参数和来源。'));
  $('search').placeholder=T('Search city or reach ID','搜索城市或河段 ID');
  if(flood&&depth)$('guide').textContent=split?T('Both maps use the same depth scale. Select a point to compare water depths.','两图采用同一水深色标，点击地图可比较三个情景的水深和左右差值。'):T('Drag the divider to compare water depths. Select a point for values in metres.','左右拖动分界线，点击地图读取同一像元的水深和差值，单位为米。');
+ $('guide').dataset.defaultText=$('guide').textContent;
  const titles={search:$('search').placeholder,split:T('Side by side','并排对照'),swipe:T('Swipe','卷帘对照'),plus:T('Zoom in','放大'),minus:T('Zoom out','缩小'),home:T('Reset view','重置视图'),fullscreen:T('Toggle full map','切换全屏'),divider:split?T('Synchronized maps','两图联动'):T('Drag to compare','拖动对比'),map:$('heading').textContent,a:T('Left scenario','左侧情景'),b:T('Right scenario','右侧情景'),scope:T('Reporting area','统计范围'),closeHelp:T('Close','关闭'),closePop:T('Close','关闭')};
  for(const [k,v] of Object.entries(titles))name(k,v);
  $('split').setAttribute('aria-pressed',split);$('swipe').setAttribute('aria-pressed',!split);
@@ -283,6 +288,14 @@ function paint(){
  if(!W||!H)return;
  visible.clear();view=plan();
  const split=view.split,flood=mode==='flood',cut=ratio*W;
+ const guide=$('guide');
+ const tokyo=span<=4 && view.x<140.01 && view.x+span>139.2 && view.y>35.44 && view.y-view.height<35.93;
+ const hint=tokyo&&flood
+  ?T('The r41 flood maps use the previous Tokyo standards. The 200-year update only affects the parameter map.','洪水图沿用 r41 模拟。东京的 200 年更新仅反映在堤防参数图中。')
+  :tokyo&&(layer===2||layer===3)
+    ?T('Tokyo · The planning proxy changed from 20 to 200 years on 17 reaches. Select a reach for details.','东京都有 17 条河段的规划代理值从 20 年改为 200 年。点击河段查看详情。')
+    :guide.dataset.defaultText;
+ if(hint&&guide.textContent!==hint)guide.textContent=hint;
  const list=bounds(),near=view.px>17&&list.length<=44,lines=near&&view.px>24&&list.length<=32;
  const isRaster=flood||layer===4,fullDepth=near&&list.length<=12;
  ctx.setTransform(dpi,0,0,dpi,0,0);
@@ -329,7 +342,8 @@ function reachCard(t,i){
  const j=t.offset[i]+(t.count[i]>>1),lo=t.x[j]/120-180,la=90-t.y[j]/120;
  const src=t.src[i],flag=t.flags[i];
  pin={x:lo,y:la,t,i};
- const srcName=[T('Not applicable','无标准'),T('Inferred','推算'),T('Urban study','城市文献'),'FAO','GRDC',T('FLOPROS search','FLOPROS 复搜'),T('Missing-input fallback','缺失回退')][src];
+ const tokyo=tokyoReaches.has(t.id[i]);
+ const srcName=tokyo?T('Urban planning proxy','城市规划代理'):[T('Not applicable','无标准'),T('Inferred','推算'),T('Urban study','城市文献'),'FAO','GRDC',T('FLOPROS search','FLOPROS 复搜'),T('Missing-input fallback','缺失回退')][src];
  const disName=['—','Land use','OBS','DSM','RIDGE',T('Width regression','河宽回归')][t.dist[i]];
  const years=a=>Number.isFinite(a)?format(a,5)+T(' yr',' 年'):'—';
  const rows=[['levext',src?T('1 · Leveed','1 · 有堤'):T('0 · No levee','0 · 无堤')],['levfrc',format(t.frac[i],5)],['levstd',years(t.std[i])]];
@@ -338,7 +352,8 @@ function reachCard(t,i){
  const notes=[];
  if(!t.count[i])notes.push(T('No verified river trace. The marker shows the model reference point.','无已核验的河道线，标记表示模型代表点。'));
  if(src){
-  if(flag&1)notes.push(T('Planning criterion.','规划标准。'));
+  if(tokyo)notes.push(T('The authors assigned this value to 17 reaches in Tokyo. The r41 flood maps still use 20 years here.','作者选用的东京都规划代理值。r41 洪水图中该河段仍按 20 年计算。'));
+  else if(flag&1)notes.push(T('Planning criterion.','规划标准。'));
   if(flag&2)notes.push(T('Mainstem proxy.','主干代理。'));
   if(src===6)notes.push(T('Two years assigned because inputs were missing.','输入缺失，标准回退为 2 年。'));
   if(t.std[i]<2)notes.push(T('The hydraulic conversion uses a two-year minimum.','水力换算采用 2 年下限。'));
@@ -557,6 +572,7 @@ document.addEventListener('keydown',e=>{
 });
 function methods(){
  const content=zh?[
+ ['东京都防洪标准','2026 年 12 月 20 日更新。按日本国土交通省 2026 年 N03 行政界，17 条与东京都相交的有堤河段采用作者选定的 200 年城市规划代理值。跨界河段整条赋值。该值不代表已达到的防护水平。百年洪水图和面积统计沿用更新前的 r41 模拟。'],
  ['论文','GloLevee 全球河流堤防参数数据库及考虑堤防的洪水危险性地图。Gang Zhao 等，ESSD 工作稿 r41。'],
  ['水深与范围','水深图显示三套模拟中的全部正水深。概览图按 6 角分方格内有水像元的平均水深着色，透明度表示有水像元占比。放大后显示 30 角秒像元。点击读取原始像元值，0 表示有效干像元，缺测单独标识。范围图及面积统计单独采用 0.10 米阈值。'],
  ['百年一遇洪水','图中显示局地年超越概率为 1% 的模拟淹没范围。各地的峰值可发生在不同年份。图中保留永久水体，水深 ≥ 0.10 米的像元计为淹没。点击地图可查看 30 角秒原始像元的状态。缩小时，颜色深浅表示网格内淹没像元占比。'],
@@ -567,6 +583,7 @@ function methods(){
  ['levstd 和 std_model','levstd 表示河段防洪标准的重现期。优先使用文献标准，然后采用推算值。缺失输入时，1,158 条记录单独标记并回退为 2 年。std_model 是设有 2 年下限的水力换算值。7,886 条有堤河段的 FLOPROS 标准缺失，图中显示为空。'],
  ['数据来源','GloFAS v4 · CaMa-Flood-GPU，1979–2025 年。底图采用 CaMa-Flood 地形、Natural Earth 边界和 GHSL UCDB 2025 城市范围的质心。地名仅用于定位。']
  ]:[
+ ['Tokyo protection standards','On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting Tokyo Metropolis, using the 2026 MLIT N03 boundary. Each reach takes one value even where it crosses the boundary. Actual protection may differ. Flood maps and area totals retain the earlier r41 simulations.'],
  ['Study','GloLevee: a global river levee parameter database with defended flood hazard maps. Gang Zhao et al., ESSD manuscript r41.'],
  ['Depth and extent','The depth layer shows all positive water depths in metres on a shared scale. At overview scales each 6 arcmin square shows the mean depth of its wet cells, with opacity indicating wet coverage. Zoom in for 30 arcsec cells. Select any location to read the original cell values. Zero indicates a dry cell. Missing values remain separate.'],
  ['What does a 100-year flood mean?','The simulated flood has a 1% chance of being exceeded in any given year at each location. Peaks need not occur in the same year. The extent layer marks water at least 0.10 m deep, including permanent water. At smaller scales the shading shows how much of each display cell is flooded. Select a point to read the original 30 arcsec cell.'],
@@ -592,5 +609,13 @@ function resize(){
 }
 new ResizeObserver(resize).observe(stage);
 if(window.innerWidth<620){layout='swipe';span=6}
+const query=new URLSearchParams(location.search);
+zh=query.get('lang')==='zh';
+const review=query.get('view');
+if(Object.hasOwn(reviewViews,review)){
+ mode='params';place=-1;[lon,lat,span]=reviewViews[review];
+ if(window.innerWidth<720)span*=.68;
+}
 resize();ui();paint();
+if(/^\d{1,8}$/.test(query.get('reach')||''))byID(Number(query.get('reach'))).catch(failure);
 

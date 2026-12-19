@@ -46,7 +46,8 @@ function fetchPart(k){
   const s=document.createElement('script');callbacks.set(k,{resolve,reject});
   s.onerror=()=>{callbacks.delete(k);reject(Error(k));s.remove()};
   s.onload=()=>{s.remove();if(callbacks.delete(k))reject(Error(k))};
-  s.src='data/'+k+'.js';document.head.append(s);
+  const version=k==='mini'||k==='r211'?'?v=20261220-tokyo':'';
+  s.src='data/'+k+'.js'+version;document.head.append(s);
  });
 }
 function cached(cache,k){

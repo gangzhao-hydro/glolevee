@@ -12,6 +12,8 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
+On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting [Tokyo Metropolis](https://gangzhao-hydro.github.io/glolevee/?view=tokyo), using the [MLIT N03 prefectural boundary](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html) for 1 January 2026. The proxy applies to the full 6 arcmin reach. It does not establish achieved protection. The r41 flood maps and area totals still use the earlier 20-year value on these reaches.
+
 Depths represent a local annual exceedance probability of 1%. The maps combine local frequency estimates, so peaks can occur in different years. The common footprint contains 211,376,333 valid 30 arcsec cells across 27 source maps. At overview scales the depth layer uses the mean of positive depths within each 6 arcmin grid square. A point query always uses the original 30 arcsec value. Missing cells and valid dry cells are handled separately.
 
 The parameter table covers 1,562,463 model reaches including 205,155 predicted leveed reaches. The 1 arcmin traces show model rivers. Parameters refer to 6 arcmin unit catchments. The river-side fraction includes the RIDGE distance update. The merged return period and the two-year minimum used for hydraulic conversion are shown separately. Missing FLOPROS values are left blank.
