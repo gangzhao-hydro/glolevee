@@ -12,7 +12,13 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
-Eight connected [River Thames reaches in Greater London](https://gangzhao-hydro.github.io/glolevee/?view=london&v=thames) now use a 1,000-year proxy based on [central London’s storm tide defences](https://www.gov.uk/government/publications/thames-estuary-2100-te2100-monitoring-reviews/thames-estuary-2100-10-year-monitoring-review-2021). This 20 December 2026 update applies to the mainstem from reach 3233185 to 3243985. Protection against river flooding may differ. The tributaries and non-tidal reaches upstream retain their original parameters. The r41 simulations used 70 years on the eight reaches.
+The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 20,225 use documentary or system proxies, 183,751 use estimates and 1,179 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
+
+- [Wuhan](https://gangzhao-hydro.github.io/glolevee/?view=wuhan) uses [approximate system protection](https://swj.wuhan.gov.cn/tzdt/gzdt/202602/t20260213_2729517.html) on four Yangtze reaches (200 years) and three Han reaches (100 years).
+- [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
+- Two [Kiso main-stem reaches](https://gangzhao-hydro.github.io/glolevee/?view=kiso&reach=5701149) use the [200-year planning target](https://www.cbr.mlit.go.jp/kisokaryu/kisosansen-plan/ryuiki/sanko/sanko-8.pdf#page=21).
+
+Eight connected [River Thames reaches in Greater London](https://gangzhao-hydro.github.io/glolevee/?view=london) now use a 1,000-year proxy based on [central London’s storm tide defences](https://www.gov.uk/government/publications/thames-estuary-2100-te2100-monitoring-reviews/thames-estuary-2100-10-year-monitoring-review-2021). This 20 December 2026 update applies to the mainstem from reach 3233185 to 3243985. Protection against river flooding may differ. The tributaries and non-tidal reaches upstream retain their original parameters. The r41 simulations used 70 years on the eight reaches.
 
 On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting [Tokyo Metropolis](https://gangzhao-hydro.github.io/glolevee/?view=tokyo), using the [MLIT N03 prefectural boundary](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html) for 1 January 2026. The proxy applies to the full 6 arcmin reach. It does not establish achieved protection. The r41 flood maps and area totals still use the earlier 20-year value on these reaches.
 
