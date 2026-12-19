@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>GloLevee · Global River Levee Database</title>
+<meta name="description" content="Explore levee parameters on the global river network and compare modeled 100-year flood depths and extents with and without levees.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+</head>
+<body>
+<header><div class="wrap top">
+<a id="brand" href="./index.html"><img width="42" height="42" src="mark.svg" alt=""><span>GloLevee<small data-en="Global River Levee Database" data-zh="全球河流堤防数据库"></small></span></a>
+<nav aria-label="Maps">
+<button id="floodTab" aria-pressed="true"><i data-icon="water"></i><span data-en="Flood comparison" data-zh="洪水对比"></span></button>
+<button id="paramsTab" aria-pressed="false"><i data-icon="layers"></i><span data-en="Levee parameters" data-zh="堤防参数"></span></button>
+</nav>
+<div class="extras"><button id="help"><i data-icon="book"></i><span data-en="Methods" data-zh="数据与方法"></span></button><button id="lang"><i data-icon="language"></i><span data-en="中文" data-zh="English"></span></button></div>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><h1 id="heading"></h1><p id="guide"></p></div>
+<div id="searchBox"><i data-icon="search"></i><input type="search" id="search" autocomplete="off" spellcheck="false" aria-controls="results"><kbd>/</kbd><div id="results" hidden></div></div>
+</div>
+<section id="explorer" aria-labelledby="heading">
+<div class="tools">
+<div id="places" class="scroll"></div><label class="picker compactPlace"><i data-icon="globe"></i><select id="region"></select><i data-icon="down"></i></label>
+<div class="viewTools"><div id="variables" class="switch"><button id="depthMode" data-en="Depth" data-zh="水深"></button><button id="extentMode" data-en="Extent" data-zh="范围"></button></div><div id="modes" class="switch"><button id="split"><i data-icon="panes"></i><span data-en="Side by side" data-zh="并排"></span></button><button id="swipe"><i data-icon="swipe"></i><span data-en="Swipe" data-zh="卷帘"></span></button></div></div>
+</div>
+<div id="paramTools" hidden><div id="layers" class="scroll"></div><label class="picker compactLayer"><i data-icon="layers"></i><select id="variable"></select><i data-icon="down"></i></label><p id="layerDescription"></p></div>
+<div id="frame">
+<div id="stage">
+<canvas id="map" tabindex="0" role="application" aria-describedby="guide"></canvas>
+<div id="left" class="scenario"><b></b><select id="a"></select><i data-icon="down"></i></div>
+<div id="right" class="scenario"><b></b><select id="b"></select><i data-icon="down"></i></div>
+<div id="divider"><span id="sync"><i data-icon="link"></i></span><span id="handle"><i data-icon="slide"></i></span></div>
+<div id="mapButtons"><button id="plus"><i data-icon="plus"></i></button><button id="minus"><i data-icon="minus"></i></button><button id="home"><i data-icon="target"></i></button><button id="fullscreen"><i data-icon="expand"></i></button></div>
+<div id="scale"><div></div><span></span></div>
+<div id="legend" hidden></div>
+<div id="tip" hidden aria-hidden="true"><b></b><b></b></div>
+<div id="loading" hidden></div>
+<div id="popup" hidden><button id="closePop" aria-label="Close"><i data-icon="x"></i></button><div id="details"></div></div>
+<div id="notice" role="status" hidden></div>
+</div>
+<div class="status"><div id="depthKey"><strong data-en="Depth (m)" data-zh="水深（米）"></strong><div class="ramp"><div id="swatches"></div><div id="ticks"></div></div></div><div id="context"></div><span id="coord"></span><label><input type="checkbox" id="labels" checked><span data-en="Place names" data-zh="地名"></span></label></div>
+</div>
+</section>
+<section class="summary" id="compare">
+<div class="summaryHead"><div><h2 data-en="Inundated area" data-zh="淹没面积"></h2><p data-en="100-year flood · Water depth ≥ 0.10 m" data-zh="百年一遇洪水 · 水深 ≥ 0.10 米"></p></div><label class="picker"><i data-icon="globe"></i><select id="scope"></select><i data-icon="down"></i></label></div>
+<div class="stats"><div id="bars"></div><div id="change"></div></div>
+<p class="fine" id="scopeNote"></p>
+</section>
+<section class="summary" id="network" hidden>
+<h2 data-en="Levee standards across the global network" data-zh="全球河网的防洪标准"></h2><p data-en="205,155 of 1,562,463 reaches are classified as leveed (13.13%)." data-zh="全球 1,562,463 条河段中，205,155 条被识别为有堤河段（13.13%）。"></p>
+<div class="parts"><div></div><div></div><div></div></div><div id="sourceKey"></div>
+</section>
+</main>
+<footer><div class="wrap foot"><div><strong>GloLevee</strong> <span data-en="Gang Zhao et al. · ESSD manuscript" data-zh="赵刚等 · ESSD 论文稿"></span></div><span>CaMa-Flood · GloFAS v4 · GHSL · Natural Earth</span><button id="info" data-en="Data &amp; methods" data-zh="数据与方法"></button></div></footer>
+<dialog id="method"><div class="dialoghead"><h2 data-en="Data &amp; methods" data-zh="数据与方法"></h2><button id="closeHelp" aria-label="Close"><i data-icon="x"></i></button></div><article id="notes"></article></dialog>
+<noscript>This local atlas requires JavaScript.</noscript>
+<script src="data/catalog.js"></script>
+<script src="data/labels.js"></script>
+<script src="resources.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

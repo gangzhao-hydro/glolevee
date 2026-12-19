@@ -1,0 +1,29 @@
+# GloLevee
+
+[Open the GloLevee interactive atlas](https://gangzhao-hydro.github.io/glolevee/)
+
+Explore the Global River Levee Database and compare simulated 100-year flood depths. Switch between English and Chinese in the site header.
+
+## Explore the maps
+
+- Choose any two of the no-levee, FLOPROS and GloLevee scenarios. Use synchronized maps or the swipe divider. Select a cell to read all three depths in metres and the difference between the right and left panels.
+- The depth map includes positive depths below 0.10 m. The extent map and inundated area totals use a depth threshold of at least 0.10 m. Permanent water is included.
+- Select **Levee parameters** to view predicted levee presence, the unprotected river-side fraction, the merged protection standard, the source of that standard or the static potentially protected side. Search by city or CaMa-Flood reach ID.
+
+## Reading the results
+
+Depths represent a local annual exceedance probability of 1%. The maps combine local frequency estimates, so peaks can occur in different years. The common footprint contains 211,376,333 valid 30 arcsec cells across 27 source maps. At overview scales the depth layer uses the mean of positive depths within each 6 arcmin grid square. A point query always uses the original 30 arcsec value. Missing cells and valid dry cells are handled separately.
+
+The parameter table covers 1,562,463 model reaches including 205,155 predicted leveed reaches. The 1 arcmin traces show model rivers. Parameters refer to 6 arcmin unit catchments. The river-side fraction includes the RIDGE distance update. The merged return period and the two-year minimum used for hydraulic conversion are shown separately. Missing FLOPROS values are left blank.
+
+## Study and sources
+
+Gang Zhao, Dai Yamazaki, Shengyu Kang, Xudong Zhou, D. N. Khanh and Yukiko Hirabayashi. *GloLevee: a global river levee parameter database with defended flood hazard maps*. ESSD manuscript, r41.
+
+The hazard layers use GloFAS v4 and CaMa-Flood-GPU simulations for 1979–2025. The geographic context uses CaMa-Flood elevation, Natural Earth boundaries and GHSL UCDB 2025 urban areas. The regional comparison uses the FLOPROS Merged riverine layer. The river-side fraction incorporates distance information derived from [RIDGE by Khanh et al.](https://doi.org/10.5281/zenodo.19199679) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The source datasets retain their respective terms. This research atlas is intended for scientific exploration. It does not provide operational flood forecasts or engineering design guidance.
+
+## Local use and updates
+
+The site is self-contained in `docs/`. Open `docs/index.html` in a recent browser or run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` from this directory. All map data are loaded from the same site on demand. Keep the data directory and the catalogue together when updating a release.
+
+GitHub Pages serves the `docs/` folder on the `main` branch. The site does not require a build system, external map keys or a database.
