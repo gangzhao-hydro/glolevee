@@ -371,6 +371,12 @@ function reachCard(t,i){
   if(thames)notes.push(T('Based on central London’s storm tide defences. River flood protection may differ. The r41 maps use 70 years here.','取自伦敦中心区的风暴潮防护标准，实际河洪防护能力可能不同。r41 洪水图仍按 70 年计算。'));
   else if(tokyo)notes.push(T('The authors assigned this value to 17 reaches in Tokyo. The r41 flood maps still use 20 years here.','作者选用的东京都规划代理值。r41 洪水图中该河段仍按 20 年计算。'));
   else if(huangpu)notes.push(T('Middle and lower Huangpu. The tidal protection standard may differ from the river flood standard.','黄浦江中下游采用防潮标准，纯河洪标准可能不同。'));
+  else if([1026408,1024608,1022808].includes(rid))notes.push(rid===1026408?T('Queensborough dikes on the lower Fraser. Historical design proxy for the tidal reach.','弗雷泽河下游感潮段，采用 Queensborough 堤防历史设计代理值。'):T('Richmond, Fraser South Arm. The planning proxy accounts for river floods and coastal high water.','列治文弗雷泽河南汊，规划代理值综合考虑河洪与沿海高潮位。'));
+  else if([5411379,5413179,5414980].includes(rid))notes.push(T('Nantong urban Yangtze dike. The planning target covers river floods and tides.','南通城区长江主江堤防洪防潮规划标准，不推及海堤和洲堤。'));
+  else if([5528324,5526524,5524724,5522924].includes(rid))notes.push(T('Seoul, Han River main stem. Design high-water planning proxy.','首尔汉江干流，采用设计洪水位对应的规划代理值。'));
+  else if(rid===1040924)notes.push(T('Lower Alameda Creek. Approximate historical conveyance, not a current levee certification.','阿拉米达溪下游历史行洪能力近似值，当前堤防认证情况待核。'));
+  else if(rid===3229585)notes.push(T('Upstream Thames estimate. The central London tidal proxy ends downstream.','泰晤士河上游推算值，伦敦中心区防潮代理不适用于此。'));
+  else if([3537418,3539218].includes(rid))notes.push(T('Vienna Danube system proxy. Local protection can differ by bank and reach.','维也纳多瑙河体系代理，两岸及上下游实际防护能力可能不同。'));
   else if(kiso)notes.push(T('Kiso main stem. The planning target does not establish current protection.','木曾川干流规划目标，实际防护能力有待核实。'));
   else if(yangtze||han)notes.push((yangtze?T('Yangtze','长江'):T('Han River','汉江'))+T(' in Wuhan. Approximate system protection.','武汉段，采用防洪体系的近似防御能力。'));
   else if(flag&1)notes.push(T('Planning criterion.','规划标准。'));
@@ -592,10 +598,11 @@ document.addEventListener('keydown',e=>{
 });
 function methods(){
  const content=zh?[
- ['参数与洪水图版本','2026 年 12 月 20 日更新了全球河段防洪标准。20,225 条采用文献或体系代理，183,751 条采用推算值，1,179 条因缺少输入回退至 2 年。百年水深、淹没范围和面积仍对应更新前的 r41 模拟。'],
+ ['参数与洪水图版本','2026 年 12 月 20 日更新了全球河段防洪标准。19,618 条采用文献或体系代理，184,750 条采用推算值，787 条因缺少输入回退至 2 年。百年水深、淹没范围和面积仍对应更新前的 r41 模拟。'],
  ['工程适用范围','若资料明确属于其他河流，或整条河段距已核实的局部项目参照位置超过 100 公里，则剔除该关联并按原顺序选取适用来源。距离仅用于排除明显错配，近处分界不清的记录暂予保留。'],
  ['武汉、上海与木曾川','武汉长江主城 4 条和汉江近汇口 3 条分别采用约 200 年和 100 年的体系防御能力。上海黄浦江中下游 4 条采用 1,000 年防潮代理。木曾川干流 2 条采用 200 年规划目标。'],
- ['伦敦泰晤士河','2026 年 12 月 20 日，作者将大伦敦行政界内连续 8 条泰晤士河干流河段的标准从 70 年调整为 1,000 年。采用伦敦中心区防潮体系的风暴潮防护标准作为综合防护代理值。支流和上游非感潮段保持原值。河洪防护能力可能不同，水深、范围及面积统计仍采用 r41 模拟。'],
+ ['感潮河段与推算值','弗雷泽河下游 3 条采用 500 年历史设计或规划代理，南通长江 3 条采用 100 年防洪防潮规划值。推算值依据暴露和收入组，当地实际能力可能不同。本轮补齐 422 条缺失推算，未调整原公式。'],
+ ['伦敦泰晤士河','2026 年 12 月 20 日，作者将大伦敦行政界内连续 8 条泰晤士河干流河段的标准从 70 年调整为 1,000 年。采用伦敦中心区防潮体系的风暴潮防护标准作为综合防护代理值。该代理不延伸至支流或上游非感潮段。河洪防护能力可能不同，水深、范围及面积统计仍采用 r41 模拟。'],
  ['东京都防洪标准','2026 年 12 月 20 日更新。按日本国土交通省 2026 年 N03 行政界，17 条与东京都相交的有堤河段采用作者选定的 200 年城市规划代理值。跨界河段整条赋值。该值不代表已达到的防护水平。百年洪水图和面积统计沿用更新前的 r41 模拟。'],
  ['论文','GloLevee 全球河流堤防参数数据库及考虑堤防的洪水危险性地图。Gang Zhao 等，ESSD 工作稿 r41。'],
  ['水深与范围','水深图显示三套模拟中的全部正水深。概览图按 6 角分方格内有水像元的平均水深着色，透明度表示有水像元占比。放大后显示 30 角秒像元。点击读取原始像元值，0 表示有效干像元，缺测单独标识。范围图及面积统计单独采用 0.10 米阈值。'],
@@ -604,13 +611,14 @@ function methods(){
  ['统计范围','图层和统计使用 27 张图共同有效的 211,376,333 个像元。淹没面积以球面像元面积加权。图下方可切换全球、有堤单元、潜在受保护侧和三个国家。统计范围与地图窗口相互独立。'],
  ['河段与参数','每条记录对应一个 6 角分 CaMa-Flood 单元集水区。放大后沿 1 角分河道线绘制参数，缩小时仅展示有堤河段概貌。线表示模型河道，位置不代表堤轴线。105 条缺少可靠线形的河段可通过 ID 查询，其中有堤 11 条。'],
  ['levext 和 levfrc','levext 为堤防存在性预测。levfrc 是河流侧未保护比例，读取新版 levfrc-add-ridge。堤距来源按 OBS、RIDGE、早期 DSM、土地利用、河宽回归排序。RIDGE 没有参与堤防存在性训练。静态潜在受保护区按地形和河网连通关系划分，实际仍可能淹没。'],
- ['levstd 和 std_model','levstd 表示河段防洪标准的重现期。优先使用文献标准，然后采用推算值。缺失输入时，1,179 条记录单独标记并回退为 2 年。std_model 是设有 2 年下限的水力换算值。7,886 条有堤河段的 FLOPROS 标准缺失，图中显示为空。'],
+ ['levstd 和 std_model','levstd 表示河段防洪标准的重现期。优先使用文献标准，然后采用推算值。缺失输入时，787 条记录单独标记并回退为 2 年。std_model 是设有 2 年下限的水力换算值。7,886 条有堤河段的 FLOPROS 标准缺失，图中显示为空。'],
  ['数据来源','GloFAS v4 · CaMa-Flood-GPU，1979–2025 年。底图采用 CaMa-Flood 地形、Natural Earth 边界和 GHSL UCDB 2025 城市范围的质心。地名仅用于定位。']
  ]:[
- ['Parameter and flood map versions','The 20 December 2026 update assigns reported standards or system proxies to 20,225 reaches and inferred values to 183,751. Another 1,179 have a flagged two-year fallback. The 100-year depth, extent and area totals still use the earlier r41 simulations.'],
+ ['Parameter and flood map versions','The 20 December 2026 update assigns reported standards or system proxies to 19,618 reaches and inferred values to 184,750. Another 787 have a flagged two-year fallback. The 100-year depth, extent and area totals still use the earlier r41 simulations.'],
  ['Project coverage','We excluded records tied to a different river or a verified local project more than 100 km from the entire reach. We then applied the existing source priority. This distance screen excludes remote matches. Nearby matches with uncertain boundaries remain in the data.'],
  ['Wuhan, Shanghai and the Kiso','Seven reaches in Wuhan use approximate system protection levels of 200 years on the Yangtze and 100 years on the Han. Four middle and lower Huangpu reaches use a 1,000-year tidal proxy. Two Kiso main-stem reaches use a 200-year planning target.'],
- ['River Thames in London','On 20 December 2026 the authors changed the standard from 70 to 1,000 years on eight connected Thames mainstem reaches in Greater London. The proxy reflects protection against storm tides in central London. Protection against river flooding may differ. Tributaries and the upstream non-tidal reaches retain their previous values. Flood maps and area totals still use the r41 simulations.'],
+ ['Tidal reaches and estimates','Three lower Fraser reaches use 500-year design or planning proxies. Three Yangtze reaches at Nantong use a 100-year flood and tide target. We recovered 422 estimates using the existing exposure and income model. Estimates can differ from local protection.'],
+ ['River Thames in London','On 20 December 2026 the authors changed the standard from 70 to 1,000 years on eight connected Thames mainstem reaches in Greater London. The proxy reflects protection against storm tides in central London. Protection against river flooding may differ. This proxy excludes tributaries and the upstream non-tidal channel. Flood maps and area totals still use the r41 simulations.'],
  ['Tokyo protection standards','On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting Tokyo Metropolis, using the 2026 MLIT N03 boundary. Each reach takes one value even where it crosses the boundary. Actual protection may differ. Flood maps and area totals retain the earlier r41 simulations.'],
  ['Study','GloLevee: a global river levee parameter database with defended flood hazard maps. Gang Zhao et al., ESSD manuscript r41.'],
  ['Depth and extent','The depth layer shows all positive water depths in metres on a shared scale. At overview scales each 6 arcmin square shows the mean depth of its wet cells, with opacity indicating wet coverage. Zoom in for 30 arcsec cells. Select any location to read the original cell values. Zero indicates a dry cell. Missing values remain separate.'],
@@ -619,7 +627,7 @@ function methods(){
  ['How area is measured','The analysis covers the 211,376,333 cells with valid depths in all 27 maps. Totals account for the area of each grid cell on a sphere. Use the reporting menu below the map to change the area included in the totals.'],
  ['River reaches','Parameters apply to 6 arcmin CaMa-Flood unit catchments. At regional scales the lines follow 1 arcmin model channels. Actual levee locations may differ from these lines. At smaller scales the overview shows only leveed reaches. Search by reach ID to inspect any of the 105 units without a verified trace, including 11 leveed units.'],
  ['Levee presence and river-side fraction','levext indicates predicted levee presence. levfrc is the fraction on the unprotected river side, read from levfrc-add-ridge. Distance estimates use OBS, RIDGE, earlier DSM, land use and river-width regression in that order. RIDGE did not train the presence classifier. The static partition follows terrain and channel connectivity. Potentially protected land can still flood.'],
- ['Protection standards','levstd gives the reported return period where available and an inferred value elsewhere. Missing inputs led to a flagged two-year fallback for 1,179 reaches. The hydraulic conversion uses std_model with a two-year minimum. Missing FLOPROS standards on 7,886 leveed reaches remain blank.'],
+ ['Protection standards','levstd gives the reported return period where available and an inferred value elsewhere. Missing inputs led to a flagged two-year fallback for 787 reaches. The hydraulic conversion uses std_model with a two-year minimum. Missing FLOPROS standards on 7,886 leveed reaches remain blank.'],
  ['Map sources','GloFAS v4 and CaMa-Flood-GPU, 1979–2025. The basemap uses CaMa-Flood elevation, Natural Earth boundaries and centroids of GHSL UCDB 2025 urban areas. Place names are for orientation.']
  ];
  $('notes').innerHTML=content.map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join('')+
