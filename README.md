@@ -12,6 +12,8 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
+Eight connected [River Thames reaches in Greater London](https://gangzhao-hydro.github.io/glolevee/?view=london&v=thames) now use a 1,000-year proxy based on [central London’s storm tide defences](https://www.gov.uk/government/publications/thames-estuary-2100-te2100-monitoring-reviews/thames-estuary-2100-10-year-monitoring-review-2021). This 20 December 2026 update applies to the mainstem from reach 3233185 to 3243985. Protection against river flooding may differ. The tributaries and non-tidal reaches upstream retain their original parameters. The r41 simulations used 70 years on the eight reaches.
+
 On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting [Tokyo Metropolis](https://gangzhao-hydro.github.io/glolevee/?view=tokyo), using the [MLIT N03 prefectural boundary](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html) for 1 January 2026. The proxy applies to the full 6 arcmin reach. It does not establish achieved protection. The r41 flood maps and area totals still use the earlier 20-year value on these reaches.
 
 Depths represent a local annual exceedance probability of 1%. The maps combine local frequency estimates, so peaks can occur in different years. The common footprint contains 211,376,333 valid 30 arcsec cells across 27 source maps. At overview scales the depth layer uses the mean of positive depths within each 6 arcmin grid square. A point query always uses the original 30 arcsec value. Missing cells and valid dry cells are handled separately.
