@@ -12,7 +12,7 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
-The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,620 use documentary or system proxies, 184,753 use estimates and 782 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
+The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,622 use documentary or system proxies, 184,751 use estimates and 782 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
 
 - [Wuhan](https://gangzhao-hydro.github.io/glolevee/?view=wuhan) uses [approximate system protection](https://swj.wuhan.gov.cn/tzdt/gzdt/202602/t20260213_2729517.html) on four Yangtze reaches (200 years) and three Han reaches (100 years).
 - [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
@@ -44,3 +44,11 @@ The hazard layers use GloFAS v4 and CaMa-Flood-GPU simulations for 1979–2025. 
 The site is self-contained in `docs/`. Open `docs/index.html` in a recent browser or run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` from this directory. All map data are loaded from the same site on demand. Keep the data directory and the catalogue together when updating a release.
 
 GitHub Pages serves the `docs/` folder on the `main` branch. The site does not require a build system, external map keys or a database.
+
+
+### Flood and tidal criteria
+
+The reach card separates flood and tidal design criteria for reviewed systems. It also shows the independent exposure-based estimate and the selected hydraulic input. Combined standards apply to a system and do not establish separate ratings. The simulations use river runoff without explicit tidal forcing or gate operation.
+
+- [Xiamen, 5364655](https://gangzhao-hydro.github.io/glolevee/?lang=en&reach=5364655) uses the [200-year tidal criterion](https://www.xmrd.gov.cn/rdlz/rdgb/2021/202112/P020241016591367915534.pdf#page=120). The 50-year criterion applies to flood control and drainage. [Completion record](https://slt.fujian.gov.cn/wzsy/mtjj/202501/t20250122_6706638.htm).
+- [Tianjin, 5359110](https://gangzhao-hydro.github.io/glolevee/?lang=en&reach=5359110) uses the [200-year Haihe tidal gate design](https://www.ndrc.gov.cn/fzggw/jgsj/njs/sjdt/202101/t20210114_1264951.html) for the terminal unit only. [Completion record](https://www.chinawater.com.cn/ly/hh_19461/202506/t20250604_1065242.html).
