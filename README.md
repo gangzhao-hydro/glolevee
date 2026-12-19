@@ -12,13 +12,13 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
-The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,622 use documentary or system proxies, 184,751 use estimates and 782 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
+The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,414 use documentary or system proxies, 184,958 use estimates and 783 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
 
 - [Wuhan](https://gangzhao-hydro.github.io/glolevee/?view=wuhan) uses [approximate system protection](https://swj.wuhan.gov.cn/tzdt/gzdt/202602/t20260213_2729517.html) on four Yangtze reaches (200 years) and three Han reaches (100 years).
 - [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
 - Two [Kiso main-stem reaches](https://gangzhao-hydro.github.io/glolevee/?view=kiso&reach=5701149) use the [200-year planning target](https://www.cbr.mlit.go.jp/kisokaryu/kisosansen-plan/ryuiki/sanko/sanko-8.pdf#page=21).
 
-The review filled 422 missing estimates using the existing exposure and income-group model. Incorrectly linked projects were removed before reapplying the original source priority. Estimated values describe a model assumption, not a local engineering assessment.
+The review filled 427 missing estimates using the existing exposure and income-group model. We excluded documented mismatches before ranking sources within each hazard. Estimated values describe a model assumption, not a local engineering assessment.
 
 - The two [Neva mouth reaches](https://gangzhao-hydro.github.io/glolevee/?lang=en&reach=3783900) use the [1,000-year design surge of the St Petersburg barrier](https://eprints.hrwallingford.com/id/eprint/858/1/HRPP569_The_St_Petersburg_Flood_Protection_Barrier_-_Design_and_Construction.pdf#page=3) as a system proxy. The value does not establish fluvial protection upstream.
 - Three lower Fraser reaches use a 500-year proxy from the [Queensborough perimeter dykes](https://www.newwestcity.ca/media/file/queensborough-community-plan-consolidated-april2023#page=86) and [Richmond dike plan](https://www.richmond.ca/__shared/assets/Dike_Master_Plan_Phase_357759.pdf#page=21).
@@ -47,6 +47,8 @@ GitHub Pages serves the `docs/` folder on the `main` branch. The site does not r
 
 
 ### Flood and tidal criteria
+
+Where both hazards are documented, the model uses the higher return period. City evidence, including plans, takes precedence within each hazard. Urban and FAO values apply within the reporting area, with confirmed mismatches excluded. GRDC and FLOPROS follow the identified river or mainstem proxy.
 
 The reach card separates flood and tidal design criteria for reviewed systems. It also shows the independent exposure-based estimate and the selected hydraulic input. Combined standards apply to a system and do not establish separate ratings. The simulations use river runoff without explicit tidal forcing or gate operation.
 

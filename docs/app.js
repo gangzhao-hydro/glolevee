@@ -12,7 +12,7 @@ const wuhanYangtze=new Set([5296195,5296194,5297993,5299793]);
 const wuhanHan=new Set([5288994,5288993,5292594]);
 const kisoReaches=new Set([5704746,5701149]);
 // Reviewed tidal systems: independent estimate, hazard type, documented flood criterion.
-const tideRecords={"3233185":[1000.0,"tidal",null],"3234985":[1000.0,"tidal",null],"3236785":[1000.0,"tidal",null],"3238584":[1000.0,"tidal",null],"3238585":[1000.0,"tidal",null],"3240384":[1000.0,"tidal",null],"3242184":[799.14,"tidal",null],"3243985":[244.92,"tidal",null],"5425788":[346.94,"tidal",null],"5425787":[346.94,"tidal",null],"5427587":[346.94,"tidal",null],"5427586":[346.94,"tidal",null],"3783900":[346.94,"surge",null],"3785700":[346.94,"surge",null],"1026408":[411.54,"combined",null],"1024608":[437.91,"combined",null],"1022808":[164.51,"combined",null],"5411379":[44.48,"combined",null],"5413179":[66.51,"combined",null],"5414980":[46.82,"combined",null],"5359110":[346.94,"tidal",null],"5364655":[346.94,"tidal",50.0]};
+const tideRecords={"1022808":[164.51,"combined",null,500.0,"combined"],"1024608":[437.91,"combined",null,500.0,"combined"],"1026408":[411.54,"combined",null,500.0,"combined"],"1958875":[1000.0,"tidal",null,100.0,"tidal"],"3076567":[1000.0,"tidal",100.0,200.0,"tidal"],"3087381":[1000.0,"tidal",100.0,200.0,"tidal"],"3173740":[116.73,"combined",null,200.0,"combined"],"3180985":[802.91,"tidal",null,1000.0,"tidal"],"3182785":[1000.0,"tidal",null,1000.0,"tidal"],"3186368":[445.15,"tidal",null,200.0,"tidal"],"3186384":[839.78,"tidal",null,200.0,"tidal"],"3186388":[81.51,"tidal",null,200.0,"tidal"],"3191785":[1000.0,"tidal",100.0,200.0,"tidal"],"3193585":[1000.0,"tidal",100.0,200.0,"tidal"],"3229591":[255.5,"combined",null,300.0,"combined"],"3233162":[442.24,"tidal",200.0,200.0,"equal"],"3233185":[1000.0,"tidal",null,1000.0,"tidal"],"3234985":[1000.0,"tidal",null,1000.0,"tidal"],"3236785":[1000.0,"tidal",null,1000.0,"tidal"],"3238584":[1000.0,"tidal",null,1000.0,"tidal"],"3238585":[1000.0,"tidal",null,1000.0,"tidal"],"3240384":[1000.0,"tidal",null,1000.0,"tidal"],"3240392":[139.26,"tidal",null,200.0,"tidal"],"3242184":[799.14,"tidal",null,1000.0,"tidal"],"3243985":[244.92,"tidal",null,1000.0,"tidal"],"3245773":[103.22,"tidal",null,200.0,"tidal"],"3245774":[69.09,"tidal",null,200.0,"tidal"],"3245785":[346.01,"tidal",null,1000.0,"tidal"],"3783900":[346.94,"surge",null,1000.0,"tidal"],"3785700":[346.94,"surge",null,1000.0,"tidal"],"5278268":[346.94,"tidal",300.0,200.0,"fluvial"],"5278269":[346.94,"tidal",300.0,200.0,"fluvial"],"5280069":[346.94,"tidal",300.0,200.0,"fluvial"],"5281869":[346.94,"tidal",300.0,200.0,"fluvial"],"5283677":[346.94,"tidal",null,200.0,"tidal"],"5359110":[346.94,"tidal",null,200.0,"tidal"],"5364655":[346.94,"tidal",50.0,200.0,"tidal"],"5366452":[346.94,"tidal",50.0,100.0,"tidal"],"5391557":[89.05,"tidal",20.0,50.0,"tidal"],"5393357":[73.8,"tidal",20.0,50.0,"tidal"],"5395156":[58.75,"tidal",20.0,50.0,"tidal"],"5402398":[346.94,"combined",null,100.0,"combined"],"5411379":[44.48,"combined",null,100.0,"combined"],"5413179":[66.51,"combined",null,100.0,"combined"],"5414980":[46.82,"combined",null,100.0,"combined"],"5425787":[346.94,"tidal",null,1000.0,"tidal"],"5425788":[346.94,"tidal",null,1000.0,"tidal"],"5427586":[346.94,"tidal",null,1000.0,"tidal"],"5427587":[346.94,"tidal",null,1000.0,"tidal"]};
 const reviewViews={wuhan:[114.25,30.57,1.22],shanghai:[121.47,31.2,1.16],kiso:[136.69,35.09,1.3],tokyo:[139.62,35.68,1.84],london:[-.055,51.48,1.28]};
 const ctx=$('map').getContext('2d',{alpha:false});
 const T=(en,cn)=>zh?cn:en;
@@ -367,11 +367,12 @@ function reachCard(t,i){
  const rows=[['levext',src?T('1 · Leveed','1 · 有堤'):T('0 · No levee','0 · 无堤')],['levfrc',format(t.frac[i],5)],['levstd',years(t.std[i])]];
  const tide=tideRecords[rid];
  if(tide){
-  const [estimated,hazard,fluvial]=tide,combined=hazard==='combined';
+  const [estimated,hazard,fluvial,tidal,selection]=tide,combined=hazard==='combined';
   const unknown=T('Unverified','未核实');
-  srcName=combined?T('Combined proxy','防洪防潮综合代理'):T('Tidal proxy','防潮体系代理');
+  srcName=combined?T('Combined proxy','防洪防潮综合代理'):selection==='fluvial'?T('River flood proxy','河洪代理'):selection==='equal'?T('Equal criteria','河洪与防潮相同'):T('Tidal proxy','防潮体系代理');
+  if(flag&1)srcName+=T(' · plan',' · 规划');
   rows.push([rid===5364655?T('Flood / drainage','防洪排涝设计'):T('River flood design','河洪设计'),fluvial===null?unknown:years(fluvial)],
-   [combined?T('Flood + tide','防洪防潮综合设计'):hazard==='surge'?T('Storm surge design','防风暴潮设计'):T('Tidal design','挡潮设计'),years(t.std[i])],
+   [combined?T('Flood + tide','防洪防潮综合设计'):hazard==='surge'?T('Storm surge design','防风暴潮设计'):T('Tidal design','挡潮设计'),years(tidal)],
    [T('Inferred (separate)','独立推算'),years(estimated)]);
  }
  if(src)rows.push([T('Standard source','标准来源'),srcName],[T('Distance source','堤距来源'),zh&&t.dist[i]===1?'土地利用':disName],[tide?T('std_model · r42','std_model · 本轮'): 'std_model',years(Math.max(2,t.std[i]))],['levstd-fropros',years(t.flo[i])]);
@@ -394,6 +395,10 @@ function reachCard(t,i){
   else if(kiso)notes.push(T('Kiso main stem. The planning target does not establish current protection.','木曾川干流规划目标，实际防护能力有待核实。'));
   else if(yangtze||han)notes.push((yangtze?T('Yangtze','长江'):T('Han River','汉江'))+T(' in Wuhan. Approximate system protection.','武汉段，采用防洪体系的近似防御能力。'));
   else if(flag&1)notes.push(T('Planning criterion.','规划标准。'));
+  if(tide&&tide[2]!==null)notes.push(T('The model uses the larger of the two criteria.','模拟取两个标准中的较大值。'));
+  if([5292674,5294474].includes(rid))notes.push(T('The trained Shenzhen River channel has 50-year protection. The 200-year municipal target is a plan.','深圳河已治理段防洪能力为 50 年。200 年为规划目标。'));
+  if(rid===5366452)notes.push(T('Shixun gate design at the Tongan outlet. The 200-year check is separate.','同安石浔水闸按设计值取用，另有 200 年校核值。'));
+  if(rid===1958875)notes.push(T('Mystic River floodwall proposal for 2070. The gate and pump design is separate.','Mystic 河口采用 2070 年情景拟建防洪墙标准。闸泵另有设计要求。'));
   if(tide)notes.push(T('No tidal forcing or gate operation is simulated.','模拟不含潮汐边界或闸门操作。'));
   if(flag&2)notes.push(T('Mainstem proxy.','主干代理。'));
   if(src===6)notes.push(T('Two years assigned because inputs were missing.','输入缺失，标准回退为 2 年。'));
@@ -613,7 +618,7 @@ document.addEventListener('keydown',e=>{
 });
 function methods(){
  const content=zh?[
- ['参数与洪水图版本','2026 年 12 月 20 日更新了全球河段防洪标准。19,622 条采用文献或体系代理，184,751 条采用推算值，782 条因缺少输入回退至 2 年。百年水深、淹没范围和面积仍对应更新前的 r41 模拟。'],
+ ['参数与洪水图版本','2026 年 12 月 20 日更新了全球河段防洪标准。19,414 条采用文献或体系代理，184,958 条采用推算值，783 条因缺少输入回退至 2 年。百年水深、淹没范围和面积仍对应更新前的 r41 模拟。'],
  ['工程适用范围','若资料明确属于其他河流，或整条河段距已核实的局部项目参照位置超过 100 公里，则剔除该关联并按原顺序选取适用来源。距离仅用于排除明显错配，近处分界不清的记录暂予保留。'],
  ['武汉、上海与木曾川','武汉长江主城 4 条和汉江近汇口 3 条分别采用约 200 年和 100 年的体系防御能力。上海黄浦江中下游 4 条采用 1,000 年防潮代理。木曾川干流 2 条采用 200 年规划目标。'],
  ['感潮河段与推算值','涅瓦河口两段采用 1,000 年防风暴潮体系代理。弗雷泽河下游 3 条采用 500 年历史设计或规划代理，南通长江 3 条采用 100 年防洪防潮规划值。推算值依据暴露和收入组，当地实际能力可能不同。本轮补齐 427 条缺失推算，未调整原公式。'],
@@ -627,10 +632,10 @@ function methods(){
  ['河段与参数','每条记录对应一个 6 角分 CaMa-Flood 单元集水区。放大后沿 1 角分河道线绘制参数，缩小时仅展示有堤河段概貌。线表示模型河道，位置不代表堤轴线。105 条缺少可靠线形的河段可通过 ID 查询，其中有堤 11 条。'],
  ['levext 和 levfrc','levext 为堤防存在性预测。levfrc 是河流侧未保护比例，读取新版 levfrc-add-ridge。堤距来源按 OBS、RIDGE、早期 DSM、土地利用、河宽回归排序。RIDGE 没有参与堤防存在性训练。静态潜在受保护区按地形和河网连通关系划分，实际仍可能淹没。'],
  ['河洪与防潮','在有明确防潮或复合防护依据的河段，信息卡分别列出工程设计依据与独立推算值。未核实的河洪标准留空。综合设计值不能拆成两个独立标准。std_model 为本轮等效水力换算值，地图水深仍对应 r41。'],
- ['levstd 和 std_model','levstd 表示河段防洪标准的重现期。优先使用文献标准，然后采用推算值。缺失输入时，782 条记录单独标记并回退为 2 年。std_model 是设有 2 年下限的水力换算值。7,886 条有堤河段的 FLOPROS 标准缺失，图中显示为空。'],
+ ['levstd 和 std_model','levstd 表示河段防洪标准的重现期。城市和 FAO 按区域赋值，GRDC 和 FLOPROS 按对应河流或主干代理赋值。排除明确错配后，各灾种先选城市资料，含城市规划。河洪和防潮均有值时取较大值。没有适用文献时采用推算。缺失输入时，783 条记录单独标记并回退为 2 年。std_model 是设有 2 年下限的水力换算值。7,886 条有堤河段的 FLOPROS 标准缺失，图中显示为空。'],
  ['数据来源','GloFAS v4 · CaMa-Flood-GPU，1979–2025 年。底图采用 CaMa-Flood 地形、Natural Earth 边界和 GHSL UCDB 2025 城市范围的质心。地名仅用于定位。']
  ]:[
- ['Parameter and flood map versions','The 20 December 2026 update assigns reported standards or system proxies to 19,622 reaches and inferred values to 184,751. Another 782 have a flagged two-year fallback. The 100-year depth, extent and area totals still use the earlier r41 simulations.'],
+ ['Parameter and flood map versions','The 20 December 2026 update assigns reported standards or system proxies to 19,414 reaches and inferred values to 184,958. Another 783 have a flagged two-year fallback. The 100-year depth, extent and area totals still use the earlier r41 simulations.'],
  ['Project coverage','We excluded records tied to a different river or a verified local project more than 100 km from the entire reach. We then applied the existing source priority. This distance screen excludes remote matches. Nearby matches with uncertain boundaries remain in the data.'],
  ['Wuhan, Shanghai and the Kiso','Seven reaches in Wuhan use approximate system protection levels of 200 years on the Yangtze and 100 years on the Han. Four middle and lower Huangpu reaches use a 1,000-year tidal proxy. Two Kiso main-stem reaches use a 200-year planning target.'],
  ['Tidal reaches and estimates','Two Neva mouth reaches use a 1,000-year storm surge design proxy. Three lower Fraser reaches use 500-year design or planning proxies. Three Yangtze reaches at Nantong use a 100-year flood and tide target. We recovered 427 estimates using the existing exposure and income model. Estimates can differ from local protection.'],
@@ -644,7 +649,7 @@ function methods(){
  ['River reaches','Parameters apply to 6 arcmin CaMa-Flood unit catchments. At regional scales the lines follow 1 arcmin model channels. Actual levee locations may differ from these lines. At smaller scales the overview shows only leveed reaches. Search by reach ID to inspect any of the 105 units without a verified trace, including 11 leveed units.'],
  ['Levee presence and river-side fraction','levext indicates predicted levee presence. levfrc is the fraction on the unprotected river side, read from levfrc-add-ridge. Distance estimates use OBS, RIDGE, earlier DSM, land use and river-width regression in that order. RIDGE did not train the presence classifier. The static partition follows terrain and channel connectivity. Potentially protected land can still flood.'],
  ['River floods and tides','At reviewed tidal sites, the card distinguishes documented criteria from independent estimates. Combined criteria cannot be split into independent ratings. The r42 hydraulic input is shown as std_model. Depth maps still show r41.'],
- ['Protection standards','levstd gives the reported return period where available and an inferred value elsewhere. Missing inputs led to a flagged two-year fallback for 787 reaches. The hydraulic conversion uses std_model with a two-year minimum. Missing FLOPROS standards on 7,886 leveed reaches remain blank.'],
+ ['Protection standards','Urban and FAO values apply within their areas. GRDC and FLOPROS follow the relevant river or a mainstem proxy. After excluding mismatches, city records including plans take priority within each hazard. The larger of the river and tidal criteria is selected. Estimates fill gaps. Missing inputs led to a flagged two-year fallback for 783 reaches. The hydraulic conversion uses std_model with a two-year minimum. Missing FLOPROS standards on 7,886 leveed reaches remain blank.'],
  ['Map sources','GloFAS v4 and CaMa-Flood-GPU, 1979–2025. The basemap uses CaMa-Flood elevation, Natural Earth boundaries and centroids of GHSL UCDB 2025 urban areas. Place names are for orientation.']
  ];
  $('notes').innerHTML=content.map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join('')+

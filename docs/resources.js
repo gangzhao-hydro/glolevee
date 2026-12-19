@@ -46,7 +46,7 @@ function fetchPart(k){
   const s=document.createElement('script');callbacks.set(k,{resolve,reject});
   s.onerror=()=>{callbacks.delete(k);reject(Error(k));s.remove()};
   s.onload=()=>{s.remove();if(callbacks.delete(k))reject(Error(k))};
-  const version=(k==='mini'||/^r[0-9]+$/.test(k))?'?v=20261220-tidal':'';
+  const version=(k==='mini'||/^r[0-9]+$/.test(k))?'?v=20261220-citymax':'';
   s.src='data/'+k+'.js'+version;document.head.append(s);
  });
 }
