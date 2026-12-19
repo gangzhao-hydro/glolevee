@@ -12,7 +12,7 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
-The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,618 use documentary or system proxies, 184,750 use estimates and 787 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
+The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,620 use documentary or system proxies, 184,753 use estimates and 782 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
 
 - [Wuhan](https://gangzhao-hydro.github.io/glolevee/?view=wuhan) uses [approximate system protection](https://swj.wuhan.gov.cn/tzdt/gzdt/202602/t20260213_2729517.html) on four Yangtze reaches (200 years) and three Han reaches (100 years).
 - [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
@@ -20,6 +20,7 @@ The 20 December 2026 global review updated the parameter layers and source count
 
 The review filled 422 missing estimates using the existing exposure and income-group model. Incorrectly linked projects were removed before reapplying the original source priority. Estimated values describe a model assumption, not a local engineering assessment.
 
+- The two [Neva mouth reaches](https://gangzhao-hydro.github.io/glolevee/?lang=en&reach=3783900) use the [1,000-year design surge of the St Petersburg barrier](https://eprints.hrwallingford.com/id/eprint/858/1/HRPP569_The_St_Petersburg_Flood_Protection_Barrier_-_Design_and_Construction.pdf#page=3) as a system proxy. The value does not establish fluvial protection upstream.
 - Three lower Fraser reaches use a 500-year proxy from the [Queensborough perimeter dykes](https://www.newwestcity.ca/media/file/queensborough-community-plan-consolidated-april2023#page=86) and [Richmond dike plan](https://www.richmond.ca/__shared/assets/Dike_Master_Plan_Phase_357759.pdf#page=21).
 - Three urban Yangtze reaches at [Nantong](https://www.nantong.gov.cn/ntsrmzf/upload/185bfbe9-e59c-459e-a00b-0e4a3c9ae5fe.pdf#page=14) use the 100-year flood and tide design target. This value excludes island and sea dikes.
 - Four Han River reaches in [Seoul](https://dl.nanet.go.kr/detail/MONO1201826636) use a 200-year design flood proxy.
