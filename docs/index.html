@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>GloLevee · Global River Levee Database</title>
-<meta name="description" content="Explore levee parameters on the global river network and compare modeled 100-year flood depths and extents with and without levees.">
-<link rel="stylesheet" href="style.css?v=20261220-citymax">
+<meta name="description" content="Explore levee parameters on the global river network and compare modeled 100-year flood depths with and without levees.">
+<link rel="stylesheet" href="style.css?v=20261220-traces30">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 </head>
-<body>
+<body class="param">
 <header><div class="wrap top">
 <a id="brand" href="./index.html"><img width="42" height="42" src="mark.svg" alt=""><span>GloLevee<small data-en="Global River Levee Database" data-zh="全球河流堤防数据库"></small></span></a>
 <nav aria-label="Maps">
-<button id="floodTab" aria-pressed="true"><i data-icon="water"></i><span data-en="Flood comparison" data-zh="洪水对比"></span></button>
-<button id="paramsTab" aria-pressed="false"><i data-icon="layers"></i><span data-en="Levee parameters" data-zh="堤防参数"></span></button>
+<button id="paramsTab" aria-pressed="true"><i data-icon="layers"></i><span data-en="Levee parameters" data-zh="堤防参数"></span></button>
+<button id="floodTab" aria-pressed="false"><i data-icon="water"></i><span data-en="Flood comparison" data-zh="洪水对比"></span></button>
 </nav>
 <div class="extras"><button id="help"><i data-icon="book"></i><span data-en="Methods" data-zh="数据与方法"></span></button><button id="lang"><i data-icon="language"></i><span data-en="中文" data-zh="English"></span></button></div>
 </div></header>
@@ -26,7 +26,7 @@
 <section id="explorer" aria-labelledby="heading">
 <div class="tools">
 <div id="places" class="scroll"></div><label class="picker compactPlace"><i data-icon="globe"></i><select id="region"></select><i data-icon="down"></i></label>
-<div class="viewTools"><div id="variables" class="switch"><button id="depthMode" data-en="Depth" data-zh="水深"></button><button id="extentMode" data-en="Extent" data-zh="范围"></button></div><div id="modes" class="switch"><button id="split"><i data-icon="panes"></i><span data-en="Side by side" data-zh="并排"></span></button><button id="swipe"><i data-icon="swipe"></i><span data-en="Swipe" data-zh="卷帘"></span></button></div></div>
+<div class="viewTools"><div id="modes" class="switch"><button id="split"><i data-icon="panes"></i><span data-en="Side by side" data-zh="并排"></span></button><button id="swipe"><i data-icon="swipe"></i><span data-en="Swipe" data-zh="卷帘"></span></button></div></div>
 </div>
 <div id="paramTools" hidden><div id="layers" class="scroll"></div><label class="picker compactLayer"><i data-icon="layers"></i><select id="variable"></select><i data-icon="down"></i></label><p id="layerDescription"></p></div>
 <div id="frame">
@@ -59,9 +59,9 @@
 <footer><div class="wrap foot"><div><strong>GloLevee</strong> <span data-en="Gang Zhao et al. · ESSD manuscript" data-zh="赵刚等 · ESSD 论文稿"></span></div><span>CaMa-Flood · GloFAS v4 · GHSL · Natural Earth</span><button id="info" data-en="Data &amp; methods" data-zh="数据与方法"></button></div></footer>
 <dialog id="method"><div class="dialoghead"><h2 data-en="Data &amp; methods" data-zh="数据与方法"></h2><button id="closeHelp" aria-label="Close"><i data-icon="x"></i></button></div><article id="notes"></article></dialog>
 <noscript>This local atlas requires JavaScript.</noscript>
-<script src="data/catalog.js?v=20261220-citymax"></script>
+<script src="data/catalog.js?v=20261220-traces30"></script>
 <script src="data/labels.js"></script>
-<script src="resources.js?v=20261220-citymax"></script>
-<script src="app.js?v=20261220-citymax"></script>
+<script src="resources.js?v=20261220-traces30"></script>
+<script src="app.js?v=20261220-traces30"></script>
 </body>
 </html>

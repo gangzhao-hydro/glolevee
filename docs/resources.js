@@ -22,9 +22,14 @@ function unpack(buf){
  const n=new Uint32Array(buf,0,1)[0];
  const u=(c)=>new Uint8Array(buf,4+(20+c)*n,n), f=c=>new Float32Array(buf,4+4*n*c,n);
  const len=(buf.byteLength-4-24*n)/4, start=4+24*n;
- const x=new Uint16Array(buf,start,len),y=new Uint16Array(buf,start+2*len,len);
+ // The packed geometry stores zero-based 30 arcsec indices. Draw pixel centres.
+ const dx=new Uint16Array(buf,start,len),dy=new Uint16Array(buf,start+2*len,len);
+ const x=new Float32Array(len),y=new Float32Array(len);
  const count=u(0),offset=new Int32Array(n);
- for(let i=1;i<len;i++){x[i]+=x[i-1];y[i]+=y[i-1]}
+ for(let i=0,u=0,v=0;i<len;i++){
+  u=(u+dx[i])&65535;v=(v+dy[i])&65535;
+  x[i]=u+.5;y[i]=v+.5;
+ }
  for(let i=1;i<n;i++)offset[i]=offset[i-1]+Math.max(1,count[i-1]);
  return {n,id:new Int32Array(buf,4,n),frac:f(1),std:f(2),flo:f(3),area:f(4),count,src:u(1),flags:u(2),dist:u(3),offset,x,y};
 }
@@ -46,7 +51,7 @@ function fetchPart(k){
   const s=document.createElement('script');callbacks.set(k,{resolve,reject});
   s.onerror=()=>{callbacks.delete(k);reject(Error(k));s.remove()};
   s.onload=()=>{s.remove();if(callbacks.delete(k))reject(Error(k))};
-  const version=(k==='mini'||/^r[0-9]+$/.test(k))?'?v=20261220-citymax':'';
+  const version=(k==='mini'||/^r[0-9]+$/.test(k))?'?v=20261220-traces30':'';
   s.src='data/'+k+'.js'+version;document.head.append(s);
  });
 }

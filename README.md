@@ -6,13 +6,13 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Explore the maps
 
-- Choose any two of the no-levee, FLOPROS and GloLevee scenarios. Use synchronized maps or the swipe divider. Select a cell to read all three depths in metres and the difference between the right and left panels.
-- The depth map includes positive depths below 0.10 m. The extent map and inundated area totals use a depth threshold of at least 0.10 m. Permanent water is included.
-- Select **Levee parameters** to view predicted levee presence, the unprotected river-side fraction, the merged protection standard, the source of that standard or the static potentially protected side. Search by city or CaMa-Flood reach ID.
+- **[Levee parameters](https://gangzhao-hydro.github.io/glolevee/)** opens on the merged protection standard. Switch to the unprotected fraction, standard source or static potentially protected side. Select a channel or search by city or reach ID.
+- **[Flood comparison](https://gangzhao-hydro.github.io/glolevee/?view=flood)** shows 100-year water depths. Compare no levees, FLOPROS and GloLevee side by side or with the swipe divider. Select a cell to read all three depths and the difference between the two panels.
+- The map shows all positive depths. Inundated area totals include permanent water and use a threshold of 0.10 m.
 
 ## Reading the results
 
-The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,414 use documentary or system proxies, 184,958 use estimates and 783 have a flagged two-year fallback. The 100-year flood depth, extent and area statistics still refer to the earlier r41 simulations.
+The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,414 use documentary or system proxies, 184,958 use estimates and 783 have a flagged two-year fallback. The 100-year flood depth and area statistics still refer to the earlier r41 simulations.
 
 - [Wuhan](https://gangzhao-hydro.github.io/glolevee/?view=wuhan) uses [approximate system protection](https://swj.wuhan.gov.cn/tzdt/gzdt/202602/t20260213_2729517.html) on four Yangtze reaches (200 years) and three Han reaches (100 years).
 - [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
@@ -31,7 +31,7 @@ On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 l
 
 Depths represent a local annual exceedance probability of 1%. The maps combine local frequency estimates, so peaks can occur in different years. The common footprint contains 211,376,333 valid 30 arcsec cells across 27 source maps. At overview scales the depth layer uses the mean of positive depths within each 6 arcmin grid square. A point query always uses the original 30 arcsec value. Missing cells and valid dry cells are handled separately.
 
-The parameter table covers 1,562,463 model reaches including 205,155 predicted leveed reaches. The 1 arcmin traces show model rivers. Parameters refer to 6 arcmin unit catchments. The river-side fraction includes the RIDGE distance update. The merged return period and the two-year minimum used for hydraulic conversion are shown separately. Missing FLOPROS values are left blank.
+The parameter table covers 1,562,463 model reaches including 205,155 predicted leveed reaches. The 30 arcsec traces show representative rivers within 6 arcmin unit catchments. All reach IDs and parameters retain their native 6 arcmin support. Single-cell traces appear as points. For 851 units (five leveed), the native downstream link could not be confirmed. Their popups identify representative paths reconstructed within the same unit using 30 arcsec cell membership, flow directions and upstream area. These paths are for display only. **Fallback (2-year bound)** identifies missing inputs separately from inferred values at the two-year lower bound. The river-side fraction includes the RIDGE distance update. The merged return period and the two-year minimum used for hydraulic conversion are shown separately. Missing FLOPROS values are left blank.
 
 ## Study and sources
 

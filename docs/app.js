@@ -1,5 +1,5 @@
 'use strict';
-let depth=true,zh=false,mode='flood',layout='split',layer=2,left=0,right=2,ratio=.50,labels=true;
+let zh=false,mode='params',layout='split',layer=0,left=0,right=2,ratio=.50,labels=true;
 let W=0,H=0,dpi=1,view,scaleY,lon=114,lat=30.25,span=7.2,place=1,scope=0,noticeTimer;
 let pin=null,hover=null,seq=0;
 // Author-selected planning proxy on reaches intersecting Tokyo Metropolis (MLIT N03).
@@ -28,20 +28,20 @@ const presets=[
 const cnNames={Dengzhou:'邓州',"Lu'an":'六安',Qingdao:'青岛',Zhengzhou:'郑州',Jinan:'济南',Anyang:'安阳',Linfen:'临汾',Tianmen:'天门',Xinyang:'信阳',Anlu:'安陆',Jingdezhen:'景德镇',Changde:'常德',Yiyang:'益阳',Miluo:'汨罗',Jiangbian:'江边',Suizhou:'随州',Dangyang:'当阳',Qianjiang:'潜江',Xiantao:'仙桃',Huangpi:'黄陂',Caidian:'蔡甸',Shishou:'石首',Chibi:'赤壁',Lixian:'澧县',Ezhou:'鄂州',Jianli:'监利',Honghu:'洪湖',Luohe:'漯河',Macheng:'麻城',Huanggang:'黄冈',Shiyan:'十堰',Tianjiaan:'田家庵',Zhijiang:'枝江',Wuhan:'武汉',Shanghai:'上海',Beijing:'北京',Nanjing:'南京',Jiujiang:'九江',Changsha:'长沙',Hefei:'合肥',Chongqing:'重庆',Chengdu:'成都',Guangzhou:'广州',Hangzhou:'杭州',Shenzhen:'深圳',Nanchang:'南昌',Jingzhou:'荆州',Yichang:'宜昌',Yueyang:'岳阳',Jingmen:'荆门',Huangshi:'黄石',Xiaogan:'孝感',Xianning:'咸宁',Anqing:'安庆',Xiangyang:'襄阳',Suzhou:'苏州',Tokyo:'东京',Osaka:'大阪',Seoul:'首尔',Memphis:'孟菲斯','New Orleans':'新奥尔良',Dhaka:'达卡',Rotterdam:'鹿特丹',Amsterdam:'阿姆斯特丹',Cairo:'开罗',Kolkata:'加尔各答',Bangkok:'曼谷',Paris:'巴黎',London:'伦敦',Jakarta:'雅加达',Hanoi:'河内',Milan:'米兰',Berlin:'柏林'};
 const cityName=(s,x,y)=>zh?(s==='Suzhou'&&y>33?'宿州':cnNames[s]||s):s;
 const scenarios=()=>[T('No levees','无堤防'),'FLOPROS','GloLevee'];
-const layers=()=>[T('Levee presence','堤防分布'),T('Unprotected fraction','未保护比例'),T('Protection standard','防洪标准'),T('Standard source','标准来源'),T('Protected side','潜在保护侧')];
-const desc=()=>[T('levext · Predicted presence on each reach','levext · 河段堤防存在性预测'),T('levfrc · Unprotected river-side fraction, including RIDGE','levfrc · 纳入 RIDGE 堤距的河流侧未保护比例'),T('levstd · Merged return period in years','levstd · 融合防洪标准，单位为年'),T('Evidence used for the merged standard','融合防洪标准的赋值依据'),T('Static topographic partition, independent of water depth','静态地形分区，与水深无关')][layer];
-const pal=[['#0c8378'],['#204b91','#357fb1','#50b8b3','#eab956','#ce653b','#963939'],['#559cca','#2a81a9','#147b74','#ddb13e','#d67339','#a53248'],['#067d6e','#4483c0','#c66832'],['#cf7a33']];
-const srcColors=pal[3];
-const cuts=[[],[.05,.1,.25,.5,.75],[5,10,25,50,100]];
+const sourceLabels=()=>[T('Reported','文献'),T('Inferred','推算'),T('Fallback (2-year bound)','缺失回退（2 年下限）')];
+const layers=()=>[T('Protection standard','防洪标准'),T('Unprotected fraction','未保护比例'),T('Standard source','标准来源'),T('Protected side','潜在保护侧')];
+const desc=()=>[T('levstd · Merged return period in years','levstd · 融合防洪标准（年）'),T('levfrc · Unprotected river-side fraction','levfrc · 河流侧未保护比例'),T('Evidence for the merged standard','融合防洪标准的赋值依据'),T('Static terrain partition, independent of water depth','静态地形分区，与水深无关')][layer];
+const pal=[['#559cca','#2a81a9','#147b74','#ddb13e','#d67339','#a53248'],['#204b91','#357fb1','#50b8b3','#eab956','#ce653b','#963939'],['#067d6e','#4483c0','#c66832'],['#cf7a33']];
+const srcColors=pal[2];
+const cuts=[[5,10,25,50,100],[.05,.1,.25,.5,.75]];
 function bucket(type,source,frac,std){
- if(type===0)return 0;
- if(type===3)return source===6?2:source===1?1:0;
+ if(type===2)return source===6?2:source===1?1:0;
  const value=type===1?frac:std;let i=0;
  while(i<5&&value+1e-7>=cuts[type][i])i++;
  return i;
 }
 function listKeys(){
- return [[T('Leveed','有堤')],['<5%','5–<10%','10–<25%','25–<50%','50–<75%','≥75%'],['<5','5–<10','10–<25','25–<50','50–<100','≥100'],[T('Reported','文献'),T('Inferred','推算'),T('Fallback','缺失回退')],[T('Potentially protected land','潜在受保护区')]][layer];
+ return [['<5','5–<10','10–<25','25–<50','50–<100','≥100'],['<5%','5–<10%','10–<25%','25–<50%','50–<75%','≥75%'],sourceLabels(),[T('Potentially protected land','潜在受保护区')]][layer];
 }
 function setSelect(id,opts,v){
  const s=$(id);
@@ -76,7 +76,7 @@ function summary(){
  $('bars').innerHTML=values.map((v,i)=>'<div class="row"><span>'+label[i]+'</span><div class="track"><b style="background:'+colors[i]+';width:'+v/Math.max(...values)*100+'%"></b></div><strong>'+(v/mult).toFixed(2)+' <small>'+units+'</small></strong></div>').join('');
  $('change').innerHTML='<strong>'+(change<0?'−':'+')+Math.abs(change).toFixed(2)+'%</strong><p>'+T('Change in flooded area for '+label[right]+' relative to '+label[left].toLowerCase().replace('flopros','FLOPROS').replace('glolevee','GloLevee')+'.',label[right]+' 相对'+label[left]+'的淹没面积变化。')+'</p>';
  $('scopeNote').textContent=T('The totals use the selected reporting area and stay fixed as you pan or zoom. Permanent water is included.','按所选统计范围汇总，平移或缩放地图不改变这些数字。保留永久水体。');
- $('sourceKey').innerHTML=[T('Reported','文献'),T('Inferred','推算'),T('Fallback','缺失回退')].map((v,i)=>{
+ $('sourceKey').innerHTML=sourceLabels().map((v,i)=>{
   const f=[catalog.leveed-catalog.sources.B-catalog.sources.fallback_2yr,catalog.sources.B,catalog.sources.fallback_2yr][i];
   document.querySelectorAll('.parts div')[i].style.cssText='width:'+100*f/catalog.leveed+'%;background:'+srcColors[i];
   return '<span><b style="background:'+srcColors[i]+'"></b>'+v+' '+format(f)+' ('+(100*f/catalog.leveed).toFixed(2)+'%)</span>';
@@ -89,16 +89,15 @@ function ui(){
  document.body.classList.toggle('param',!flood);
  document.body.classList.toggle('swiping',flood&&!split);
  $('floodTab').setAttribute('aria-pressed',flood);$('paramsTab').setAttribute('aria-pressed',!flood);
- document.body.classList.toggle('depth',flood&&depth);
- $('depthKey').hidden=!flood||!depth;
- $('depthMode').setAttribute('aria-pressed',depth);$('extentMode').setAttribute('aria-pressed',!depth);
+ document.body.classList.toggle('depth',flood);
+ $('depthKey').hidden=!flood;
  $('swatches').innerHTML=depthColors.map(c=>'<b style="background:'+c+'"></b>').join('');
  $('ticks').innerHTML=['0','0.1','0.5','1','2','5','≥10'].map((v,i)=>'<span style="left:'+(i===6?93:i*100/7)+'%">'+v+'</span>').join('');
  $('release').textContent=flood?T('r41 · Earlier standards','r41 · 更新前的标准'):T('Updated 20 Dec 2026','2026 年 12 月 20 日更新');
- $('heading').textContent=flood?(depth?T('100-year flood depth','百年一遇淹没水深'):T('100-year flood extent','百年一遇淹没范围')):T('Levee parameters','河段堤防参数');
- $('guide').textContent=flood?(split?T('Pan and zoom both maps together. Select a point to compare flood extent.','两张地图同步平移和缩放。点击任意位置，比较各情景的淹没状态。'):T('Drag the divider to reveal each scenario. Select a point to compare.','左右拖动分界线，点击地图比较同一像元的淹没状态。')):(layer===4?T('Select a pixel to check its position relative to the levee.','点击像元查看静态分区。'):T('Choose a layer, then select a river reach to inspect its parameters.','切换图层，点击河段查看参数和来源。'));
+ $('heading').textContent=flood?T('100-year flood depth','百年一遇淹没水深'):T('Levee parameters','河段堤防参数');
+ $('guide').textContent=layer===3?T('Select a cell to see which side of the levee it falls on.','点击像元查看静态分区。'):T('Select a river reach to inspect its parameters and sources.','点击河段查看参数和来源。');
  $('search').placeholder=T('Search city or reach ID','搜索城市或河段 ID');
- if(flood&&depth)$('guide').textContent=split?T('Both maps use the same depth scale. Select a point to compare water depths.','两图采用同一水深色标，点击地图可比较三个情景的水深和左右差值。'):T('Drag the divider to compare water depths. Select a point for values in metres.','左右拖动分界线，点击地图读取同一像元的水深和差值，单位为米。');
+ if(flood)$('guide').textContent=split?T('Both maps use the same depth scale. Select a point to compare water depths.','两图采用同一水深色标，点击地图可比较三个情景的水深和左右差值。'):T('Drag the divider to compare water depths. Select a point for values in metres.','左右拖动分界线，点击地图读取同一像元的水深和差值，单位为米。');
  $('guide').dataset.defaultText=$('guide').textContent;
  const titles={search:$('search').placeholder,split:T('Side by side','并排对照'),swipe:T('Swipe','卷帘对照'),plus:T('Zoom in','放大'),minus:T('Zoom out','缩小'),home:T('Reset view','重置视图'),fullscreen:T('Toggle full map','切换全屏'),divider:split?T('Synchronized maps','两图联动'):T('Drag to compare','拖动对比'),map:$('heading').textContent,a:T('Left scenario','左侧情景'),b:T('Right scenario','右侧情景'),scope:T('Reporting area','统计范围'),closeHelp:T('Close','关闭'),closePop:T('Close','关闭')};
  for(const [k,v] of Object.entries(titles))name(k,v);
@@ -221,7 +220,7 @@ function network(near){
   const a=request('mini');if(!a)return;
   const r=Math.max(1.35,view.px*.115);
   for(let j=0;j<a.length;j+=5){
-   const x=(a[j]/120-180-view.x)*view.px,y=(view.y-90+a[j+1]/120)*view.py;
+   const x=((a[j]+.5)/120-180-view.x)*view.px,y=(view.y-90+(a[j+1]+.5)/120)*view.py;
    if(x<-3||x>view.w+3||y<-3||y>H+3)continue;
    const b=bucket(layer,a[j+4],a[j+2]/10000,10**(a[j+3]/10000));
    ctx.fillStyle=palette[b];ctx.fillRect(x-r/2,y-r/2,r,r)
@@ -301,16 +300,16 @@ function paint(){
  const tokyo=span<=4 && view.x<140.01 && view.x+span>139.2 && view.y>35.44 && view.y-view.height<35.93;
  const london=span<=4 && view.x<.30 && view.x+span>-.42 && view.y>51.39 && view.y-view.height<51.56;
  let hint=guide.dataset.defaultText;
- if(!flood&&(layer===2||layer===3)&&span<=2.3&&Math.abs(lon-114.25)<.5&&Math.abs(lat-30.57)<.35)hint=T('Wuhan · Yangtze ~200 years, Han ~100 years. Select a reach for details.','武汉 · 长江主城段约 200 年，汉江近汇口段约 100 年。点击河段查看详情。');
- else if(!flood&&(layer===2||layer===3)&&span<=2.3&&Math.abs(lon-121.47)<.45&&Math.abs(lat-31.2)<.3)hint=T('Shanghai · Four Huangpu reaches use the 1,000-year tidal proxy.','上海 · 黄浦江中下游 4 条河段采用 1,000 年防潮代理。');
- else if(!flood&&(layer===2||layer===3)&&span<=2.3&&Math.abs(lon-136.69)<.32&&Math.abs(lat-35.09)<.25)hint=T('Kiso · Two main-stem reaches use a 200-year planning target.','木曾川 · 两条干流河段采用 200 年规划目标。');
+ if(!flood&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-114.25)<.5&&Math.abs(lat-30.57)<.35)hint=T('Wuhan · Yangtze ~200 years, Han ~100 years. Select a reach for details.','武汉 · 长江主城段约 200 年，汉江近汇口段约 100 年。点击河段查看详情。');
+ else if(!flood&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-121.47)<.45&&Math.abs(lat-31.2)<.3)hint=T('Shanghai · Four Huangpu reaches use the 1,000-year tidal proxy.','上海 · 黄浦江中下游 4 条河段采用 1,000 年防潮代理。');
+ else if(!flood&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-136.69)<.32&&Math.abs(lat-35.09)<.25)hint=T('Kiso · Two main-stem reaches use a 200-year planning target.','木曾川 · 两条干流河段采用 200 年规划目标。');
  else if(london&&flood)hint=T('The r41 flood maps still use 70 years for the eight Thames reaches.','洪水图沿用 r41 模拟，泰晤士河这 8 条干流河段仍按 70 年计算。');
- else if(london&&(layer===2||layer===3))hint=T('London · Eight Thames reaches now use a 1,000-year tidal defence proxy. Tributaries are unchanged.','伦敦泰晤士河 8 条干流河段采用 1,000 年综合防护代理值。支流保持原值。');
+ else if(london&&(layer===0||layer===2))hint=T('London · Eight Thames reaches now use a 1,000-year tidal defence proxy. Tributaries are unchanged.','伦敦泰晤士河 8 条干流河段采用 1,000 年综合防护代理值。支流保持原值。');
  else if(tokyo&&flood)hint=T('The r41 flood maps use the previous Tokyo standards. The 200-year update only affects the parameter map.','洪水图沿用 r41 模拟。东京的 200 年更新仅反映在堤防参数图中。');
- else if(tokyo&&(layer===2||layer===3))hint=T('Tokyo · The planning proxy changed from 20 to 200 years on 17 reaches. Select a reach for details.','东京都有 17 条河段的规划代理值从 20 年改为 200 年。点击河段查看详情。');
+ else if(tokyo&&(layer===0||layer===2))hint=T('Tokyo · The planning proxy changed from 20 to 200 years on 17 reaches. Select a reach for details.','东京都有 17 条河段的规划代理值从 20 年改为 200 年。点击河段查看详情。');
  if(hint&&guide.textContent!==hint)guide.textContent=hint;
  const list=bounds(),near=view.px>17&&list.length<=44,lines=near&&view.px>24&&list.length<=32;
- const isRaster=flood||layer===4,fullDepth=near&&list.length<=12;
+ const isRaster=flood||layer===3,fullDepth=near&&list.length<=12;
  ctx.setTransform(dpi,0,0,dpi,0,0);
  const panels=flood?2:1;
  for(let p=0;p<panels;p++){
@@ -318,8 +317,8 @@ function paint(){
   ctx.save();ctx.beginPath();ctx.rect(start,0,end-start,H);ctx.clip();
   if(p&&split)ctx.translate(view.w,0);
   base(near,list);
-  if(flood&&depth)renderDepth(p?right:left,fullDepth,list);
-  else if(isRaster)water(flood?(p?right:left):3,near,list);
+  if(flood)renderDepth(p?right:left,fullDepth,list);
+  else if(isRaster)water(3,near,list);
   else network(lines);
   admin();placeNames();drawPin();
 
@@ -333,12 +332,12 @@ function paint(){
  const best=[.1,.2,.5,1,2,5,10,20,25,50,100,200,500,1000,2000,5000,10000].filter(v=>v<=km*Math.min(115,view.w*.38)).pop()||.1;
  $('scale').firstElementChild.style.width=best/km+'px';
  $('scale').lastElementChild.textContent=best<1?(best*1000+' m'):best+' km';
- const res=isRaster?(near&&view.px>=56?T('30″ grid','30″ 网格'):T('Overview · darker areas have more coverage','概览 · 颜色越深表示覆盖比例越高')):(lines?T('6′ parameters · 1′ river traces','6′ 参数 · 1′ 河道线'):T('Leveed reaches · zoom in for river traces','有堤河段概览 · 放大查看河道线'));
- const detail=flood?T('Flooded where depth ≥ 0.10 m','淹没阈值为水深 ≥ 0.10 米'):layer===4?T('Static partition','静态分区'):T('6′ unit catchments','6′ 单元集水区');
- const html=flood&&depth?'<span>'+(fullDepth?T('30″ grid · all positive depths','30″ 网格 · 全部正水深'):T('Mean depth of wet cells · 6′ overview','6′ 概览 · 有水像元平均水深'))+'</span>':'<strong>'+detail+'</strong><span class="sep">·</span><span>'+res+'</span>';
+ const res=isRaster?(near&&view.px>=56?T('30″ grid','30″ 网格'):T('Overview · darker areas have more coverage','概览 · 颜色越深表示覆盖比例越高')):(lines?T('30″ representative river traces','30″ 代表性河线'):T('Leveed reaches · zoom in for river traces','有堤河段概览 · 放大查看河道线'));
+ const detail=layer===3?T('Static partition','静态分区'):T('6′ parameters','6′ 参数');
+ const html=flood?'<span>'+(fullDepth?T('30″ grid · all positive depths','30″ 网格 · 全部正水深'):T('Mean depth of wet cells · 6′ overview','6′ 概览 · 有水像元平均水深'))+'</span>':'<strong>'+detail+'</strong><span class="sep">·</span><span>'+res+'</span>';
  if($('context').innerHTML!==html)$('context').innerHTML=html;
  if(!flood){
-  const lg='<strong>'+[T('Levee presence','堤防分布'),T('Unprotected fraction','未保护比例'),T('Return period (years)','重现期（年）'),T('Standard source','标准来源'),T('Static partition','静态分区')][layer]+'</strong><div class="keyList">'+listKeys().map((v,i)=>'<span><b style="background:'+pal[layer][i]+'"></b>'+v+'</span>').join('')+(layer<4&&lines?'<span><b style="background:#8faab7"></b>'+T('No levee predicted','预测无堤')+'</span>':'')+'</div>';
+  const lg='<strong>'+[T('Return period (years)','重现期（年）'),T('Unprotected fraction','未保护比例'),T('Standard source','标准来源'),T('Static partition','静态分区')][layer]+'</strong><div class="keyList">'+listKeys().map((v,i)=>'<span><b style="background:'+pal[layer][i]+'"></b>'+v+'</span>').join('')+(layer<3&&lines?'<span><b style="background:#8faab7"></b>'+T('No levee predicted','预测无堤')+'</span>':'')+'</div>';
   if($('legend').innerHTML!==lg)$('legend').innerHTML=lg;
  }
  $('coord').textContent=pos(...(hover||[lon,lat]));
@@ -357,7 +356,7 @@ function reachCard(t,i){
  pin={x:lo,y:la,t,i};
  const tokyo=tokyoReaches.has(t.id[i]);
  const rid=t.id[i],thames=thamesReaches.has(rid),huangpu=huangpuTidal.has(rid),kiso=kisoReaches.has(rid),yangtze=wuhanYangtze.has(rid),han=wuhanHan.has(rid);
- let srcName=[T('Not applicable','无标准'),T('Inferred','推算'),T('Urban study','城市文献'),'FAO','GRDC',T('FLOPROS search','FLOPROS 复搜'),T('Missing-input fallback','缺失回退')][src];
+ let srcName=[T('Not applicable','无标准'),T('Inferred','推算'),T('Urban study','城市文献'),'FAO','GRDC',T('FLOPROS search','FLOPROS 复搜'),sourceLabels()[2]][src];
  if(tokyo)srcName=T('Urban planning proxy','城市规划代理');
  if(thames||huangpu)srcName=T('Tidal defence proxy','城市防潮体系代理');
  if(kiso)srcName=T('Kiso planning proxy','木曾川规划代理');
@@ -378,7 +377,9 @@ function reachCard(t,i){
  if(src)rows.push([T('Standard source','标准来源'),srcName],[T('Distance source','堤距来源'),zh&&t.dist[i]===1?'土地利用':disName],[tide?T('std_model · r42','std_model · 本轮'): 'std_model',years(Math.max(2,t.std[i]))],['levstd-fropros',years(t.flo[i])]);
  rows.push([T('Upstream area','上游汇水面积'),format(t.area[i],1)+' km²']);
  const notes=[];
+ if(catalog.unitTraces.includes(rid))notes.push(T('Channel reconstructed within this unit catchment from 30″ cells and upstream area. The downstream link is unverified.','根据本单元集水区内的 30″ 像元和上游汇水面积重建河线，跨单元下游连接尚未核实。'));
  if(!t.count[i])notes.push(T('No verified river trace. The marker shows the model reference point.','无已核验的河道线，标记表示模型代表点。'));
+ else if(t.count[i]===1)notes.push(T('A single 30″ cell represents this reach.','该河段由单个 30″ 像元表示。'));
  if(src){
   if(rid===5364655)notes.push(T('Xiamen · Yundang Lake outlet. The West Dike gate uses a 200-year tidal criterion as the model proxy. The 50-year design applies to flood control and drainage.','厦门筼筜湖出口。西堤闸挡潮设计 200 年用作本轮代理，50 年为防洪排涝设计。'));
   else if(rid===5359110)notes.push(T('Tianjin · Haihe mouth. Only the terminal reach uses the 200-year tide gate proxy. The independent estimate is not a documented river design.','天津海河口。仅出口河段采用 200 年防潮闸设计代理。独立推算值不代表文献河洪标准。'));
@@ -415,7 +416,7 @@ async function byID(id){
  const i=t?t.id.indexOf(id):-1;
  if(i<0){notify(T('Reach ID not found in the CaMa network.','CaMa 河网中未找到该河段 ID。'));return}
  const j=t.offset[i]+(t.count[i]>>1);
- mode='params';if(layer===4)layer=2;
+ mode='params';if(layer===3)layer=0;
  lon=t.x[j]/120-180;lat=90-t.y[j]/120;span=1.4;place=-1;ui();view=plan();reachCard(t,i);
 }
 async function inspect(x,y){
@@ -423,13 +424,13 @@ async function inspect(x,y){
  if(lo<-180||lo>=180||la>90||la<=-90){notify(T('Outside the mapped area.','超出制图范围。'));return}
  const rx=Math.floor((lo+180)*120),ry=Math.floor((90-la)*120);
  const k=Math.floor(ry/1200)*36+Math.floor(rx/1200);
- if(mode==='flood'||layer===4){
+ if(mode==='flood'||layer===3){
   const t=has.w.has(k)?await load('w'+k):null;
   if(token!==seq)return;
   const flag=t?t[(ry%1200)*1200+(rx%1200)]:0;
   const px=(rx+.5)/120-180,py=90-(ry+.5)/120;pin={x:px,y:py};
   const zone=[T('No data','无数据'),T('Potentially protected','潜在受保护侧'),T('River side','河流侧'),T('Non-leveed unit','无堤单元')][flag>>4];
-  if(mode==='flood'&&depth){
+  if(mode==='flood'){
    if(!(flag&1)){popup(x,y,T('No common data','无共同有效数据'),pos(px,py),[[T('Static zone','静态分区'),zone]],T('Depth is unavailable here.','此处无可比较的水深。'));return}
    const raw=has.d.has(k)?await load('d'+k):null;
    if(token!==seq)return;
@@ -442,10 +443,7 @@ async function inspect(x,y){
    cells.push([T('Right − left','右图 − 左图'),diff],[T('Static zone','静态分区'),zone]);
    popup(x,y,T('100-year depth','百年一遇水深'),pos(px,py)+' · 30″',cells,T('The difference uses the original cell values before rounding.','差值由显示舍入前的原始像元水深计算。'));return
   }
-  const statuses=scenarios().map((s,i)=>['<b style="background:'+colors[i]+'"></b>'+s,!(flag&1)?T('No data','无数据'):(flag&(2<<i))?T('Flooded','淹没'):T('Below 0.10 m','低于 0.10 米')]);
-  const rows=mode==='flood'?statuses:[];
-  rows.push([T('Static zone','静态分区'),zone]);
-  popup(x,y,T('30″ grid cell','30″ 像元'),pos(px,py),rows,mode!=='flood'?T('This partition is independent of flood extent.','该分区独立于淹没范围。'):!(flag&1)?T('Outside the common analysis area.','位于共同有效范围之外。'):T('Flooded at a depth of 0.10 m or more.','水深达到或超过 0.10 米时计为淹没。'));
+  popup(x,y,T('30″ grid cell','30″ 像元'),pos(px,py),[[T('Static zone','静态分区'),zone]],T('This terrain partition is independent of flood depth.','该地形分区独立于淹没水深。'));
   return
  }
  if(view.px<=24||bounds().length>32){
@@ -565,8 +563,6 @@ $('plus').onclick=()=>zoom(.6);$('minus').onclick=()=>zoom(1/.6);$('home').oncli
 $('fullscreen').onclick=expand;$('closePop').onclick=hidePop;
 $('a').onchange=()=>setScenario('a');$('b').onchange=()=>setScenario('b');
 $('scope').onchange=e=>{scope=Number(e.target.value);summary()};
-$('depthMode').onclick=()=>{depth=true;hidePop();ui()};
-$('extentMode').onclick=()=>{depth=false;hidePop();ui()};
 $('split').onclick=()=>setLayout('split');$('swipe').onclick=()=>setLayout('swipe');
 $('floodTab').onclick=()=>setMode('flood');$('paramsTab').onclick=()=>setMode('params');
 $('labels').onchange=e=>{labels=e.target.checked;update()};
@@ -618,42 +614,17 @@ document.addEventListener('keydown',e=>{
 });
 function methods(){
  const content=zh?[
- ['参数与洪水图版本','2026 年 12 月 20 日更新了全球河段防洪标准。19,414 条采用文献或体系代理，184,958 条采用推算值，783 条因缺少输入回退至 2 年。百年水深、淹没范围和面积仍对应更新前的 r41 模拟。'],
- ['工程适用范围','若资料明确属于其他河流，或整条河段距已核实的局部项目参照位置超过 100 公里，则剔除该关联并按原顺序选取适用来源。距离仅用于排除明显错配，近处分界不清的记录暂予保留。'],
- ['武汉、上海与木曾川','武汉长江主城 4 条和汉江近汇口 3 条分别采用约 200 年和 100 年的体系防御能力。上海黄浦江中下游 4 条采用 1,000 年防潮代理。木曾川干流 2 条采用 200 年规划目标。'],
- ['感潮河段与推算值','涅瓦河口两段采用 1,000 年防风暴潮体系代理。弗雷泽河下游 3 条采用 500 年历史设计或规划代理，南通长江 3 条采用 100 年防洪防潮规划值。推算值依据暴露和收入组，当地实际能力可能不同。本轮补齐 427 条缺失推算，未调整原公式。'],
- ['伦敦泰晤士河','2026 年 12 月 20 日，作者将大伦敦行政界内连续 8 条泰晤士河干流河段的标准从 70 年调整为 1,000 年。采用伦敦中心区防潮体系的风暴潮防护标准作为综合防护代理值。该代理不延伸至支流或上游非感潮段。河洪防护能力可能不同，水深、范围及面积统计仍采用 r41 模拟。'],
- ['东京都防洪标准','2026 年 12 月 20 日更新。按日本国土交通省 2026 年 N03 行政界，17 条与东京都相交的有堤河段采用作者选定的 200 年城市规划代理值。跨界河段整条赋值。该值不代表已达到的防护水平。百年洪水图和面积统计沿用更新前的 r41 模拟。'],
- ['论文','GloLevee 全球河流堤防参数数据库及考虑堤防的洪水危险性地图。Gang Zhao 等，ESSD 工作稿 r41。'],
- ['水深与范围','水深图显示三套模拟中的全部正水深。概览图按 6 角分方格内有水像元的平均水深着色，透明度表示有水像元占比。放大后显示 30 角秒像元。点击读取原始像元值，0 表示有效干像元，缺测单独标识。范围图及面积统计单独采用 0.10 米阈值。'],
- ['百年一遇洪水','图中显示局地年超越概率为 1% 的模拟淹没范围。各地的峰值可发生在不同年份。图中保留永久水体，水深 ≥ 0.10 米的像元计为淹没。点击地图可查看 30 角秒原始像元的状态。缩小时，颜色深浅表示网格内淹没像元占比。'],
- ['三种模拟情景','无堤防情景关闭堤防作用。FLOPROS 使用原有区域的 Merged 河洪标准，GloLevee 使用河段融合标准。两个有堤情景共用堤防分布和河流侧未保护比例。选择左右情景可比较任意两组。'],
- ['统计范围','图层和统计使用 27 张图共同有效的 211,376,333 个像元。淹没面积以球面像元面积加权。图下方可切换全球、有堤单元、潜在受保护侧和三个国家。统计范围与地图窗口相互独立。'],
- ['河段与参数','每条记录对应一个 6 角分 CaMa-Flood 单元集水区。放大后沿 1 角分河道线绘制参数，缩小时仅展示有堤河段概貌。线表示模型河道，位置不代表堤轴线。105 条缺少可靠线形的河段可通过 ID 查询，其中有堤 11 条。'],
- ['levext 和 levfrc','levext 为堤防存在性预测。levfrc 是河流侧未保护比例，读取新版 levfrc-add-ridge。堤距来源按 OBS、RIDGE、早期 DSM、土地利用、河宽回归排序。RIDGE 没有参与堤防存在性训练。静态潜在受保护区按地形和河网连通关系划分，实际仍可能淹没。'],
- ['河洪与防潮','在有明确防潮或复合防护依据的河段，信息卡分别列出工程设计依据与独立推算值。未核实的河洪标准留空。综合设计值不能拆成两个独立标准。std_model 为本轮等效水力换算值，地图水深仍对应 r41。'],
- ['levstd 和 std_model','levstd 表示河段防洪标准的重现期。城市和 FAO 按区域赋值，GRDC 和 FLOPROS 按对应河流或主干代理赋值。排除明确错配后，各灾种先选城市资料，含城市规划。河洪和防潮均有值时取较大值。没有适用文献时采用推算。缺失输入时，783 条记录单独标记并回退为 2 年。std_model 是设有 2 年下限的水力换算值。7,886 条有堤河段的 FLOPROS 标准缺失，图中显示为空。'],
- ['数据来源','GloFAS v4 · CaMa-Flood-GPU，1979–2025 年。底图采用 CaMa-Flood 地形、Natural Earth 边界和 GHSL UCDB 2025 城市范围的质心。地名仅用于定位。']
+ ['河段与堤防','GloLevee 结合堤防调查、地形和土地利用等信息，识别有堤河段。参数按 CaMa-Flood 的 6 角分单元集水区计算。地图用 30 角秒代表性河线展示河道走向，实际堤线位置可能不同。'],
+ ['未保护比例','根据河道至堤防的距离和洪泛区地形，估算河流侧未受保护的面积比例（levfrc）。堤后区域只是潜在受保护侧，洪水仍可能淹没该区域。'],
+ ['防洪标准','优先采用适用的文献标准，缺少记录时根据洪水暴露和经济条件推算。河洪和防潮标准同时适用时，取较大值作为 levstd。缺少推算输入时回退至 2 年，并单独标记。'],
+ ['百年一遇水深','用 1979–2025 年 GloFAS 径流驱动 CaMa-Flood，估算年超越概率为 1% 的洪水水深。比较无堤防、FLOPROS 和 GloLevee 三种情景。概览显示有水像元的平均水深，放大后可查看 30 角秒像元。模拟不包含潮汐过程。']
  ]:[
- ['Parameter and flood map versions','The 20 December 2026 update assigns reported standards or system proxies to 19,414 reaches and inferred values to 184,958. Another 783 have a flagged two-year fallback. The 100-year depth, extent and area totals still use the earlier r41 simulations.'],
- ['Project coverage','We excluded records tied to a different river or a verified local project more than 100 km from the entire reach. We then applied the existing source priority. This distance screen excludes remote matches. Nearby matches with uncertain boundaries remain in the data.'],
- ['Wuhan, Shanghai and the Kiso','Seven reaches in Wuhan use approximate system protection levels of 200 years on the Yangtze and 100 years on the Han. Four middle and lower Huangpu reaches use a 1,000-year tidal proxy. Two Kiso main-stem reaches use a 200-year planning target.'],
- ['Tidal reaches and estimates','Two Neva mouth reaches use a 1,000-year storm surge design proxy. Three lower Fraser reaches use 500-year design or planning proxies. Three Yangtze reaches at Nantong use a 100-year flood and tide target. We recovered 427 estimates using the existing exposure and income model. Estimates can differ from local protection.'],
- ['River Thames in London','On 20 December 2026 the authors changed the standard from 70 to 1,000 years on eight connected Thames mainstem reaches in Greater London. The proxy reflects protection against storm tides in central London. Protection against river flooding may differ. This proxy excludes tributaries and the upstream non-tidal channel. Flood maps and area totals still use the r41 simulations.'],
- ['Tokyo protection standards','On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting Tokyo Metropolis, using the 2026 MLIT N03 boundary. Each reach takes one value even where it crosses the boundary. Actual protection may differ. Flood maps and area totals retain the earlier r41 simulations.'],
- ['Study','GloLevee: a global river levee parameter database with defended flood hazard maps. Gang Zhao et al., ESSD manuscript r41.'],
- ['Depth and extent','The depth layer shows all positive water depths in metres on a shared scale. At overview scales each 6 arcmin square shows the mean depth of its wet cells, with opacity indicating wet coverage. Zoom in for 30 arcsec cells. Select any location to read the original cell values. Zero indicates a dry cell. Missing values remain separate.'],
- ['What does a 100-year flood mean?','The simulated flood has a 1% chance of being exceeded in any given year at each location. Peaks need not occur in the same year. The extent layer marks water at least 0.10 m deep, including permanent water. At smaller scales the shading shows how much of each display cell is flooded. Select a point to read the original 30 arcsec cell.'],
- ['Three scenarios','The no-levee simulation switches off levee effects. FLOPROS assigns the regional Merged riverine standard. GloLevee assigns merged standards to individual reaches. Both defended runs use the same levee locations and unprotected fractions. Use the menus on the maps to compare any two runs.'],
- ['How area is measured','The analysis covers the 211,376,333 cells with valid depths in all 27 maps. Totals account for the area of each grid cell on a sphere. Use the reporting menu below the map to change the area included in the totals.'],
- ['River reaches','Parameters apply to 6 arcmin CaMa-Flood unit catchments. At regional scales the lines follow 1 arcmin model channels. Actual levee locations may differ from these lines. At smaller scales the overview shows only leveed reaches. Search by reach ID to inspect any of the 105 units without a verified trace, including 11 leveed units.'],
- ['Levee presence and river-side fraction','levext indicates predicted levee presence. levfrc is the fraction on the unprotected river side, read from levfrc-add-ridge. Distance estimates use OBS, RIDGE, earlier DSM, land use and river-width regression in that order. RIDGE did not train the presence classifier. The static partition follows terrain and channel connectivity. Potentially protected land can still flood.'],
- ['River floods and tides','At reviewed tidal sites, the card distinguishes documented criteria from independent estimates. Combined criteria cannot be split into independent ratings. The r42 hydraulic input is shown as std_model. Depth maps still show r41.'],
- ['Protection standards','Urban and FAO values apply within their areas. GRDC and FLOPROS follow the relevant river or a mainstem proxy. After excluding mismatches, city records including plans take priority within each hazard. The larger of the river and tidal criteria is selected. Estimates fill gaps. Missing inputs led to a flagged two-year fallback for 783 reaches. The hydraulic conversion uses std_model with a two-year minimum. Missing FLOPROS standards on 7,886 leveed reaches remain blank.'],
- ['Map sources','GloFAS v4 and CaMa-Flood-GPU, 1979–2025. The basemap uses CaMa-Flood elevation, Natural Earth boundaries and centroids of GHSL UCDB 2025 urban areas. Place names are for orientation.']
+ ['Rivers and levees','GloLevee uses levee inventories, terrain and land use to identify leveed reaches. Parameters apply to 6 arcmin CaMa-Flood unit catchments. The 30 arcsec lines trace representative river channels. Actual levees may follow different paths.'],
+ ['Unprotected fraction','Channel-to-levee distances and floodplain topography determine the fraction of land on the unprotected river side (levfrc). Land behind a levee can still flood.'],
+ ['Protection standard','GloLevee uses reported standards where available and estimates the rest from flood exposure and economic conditions. Where both river and tidal standards apply, the higher value sets levstd. A separate flag marks the two-year fallback for missing inputs.'],
+ ['100-year flood depth','CaMa-Flood simulations driven by GloFAS runoff for 1979–2025 yield local flood depths with a 1% annual chance of exceedance. Compare no levees, FLOPROS and GloLevee on the same scale. The overview averages wet cells. Zoom in for 30 arcsec depths. The simulations do not model tides.']
  ];
  $('notes').innerHTML=content.map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join('')+
- '<p><a href="https://www.gov.uk/government/publications/thames-estuary-2100-te2100-monitoring-reviews/thames-estuary-2100-10-year-monitoring-review-2021" target="_blank" rel="noopener">'+T('Environment Agency · Thames Estuary 2100','英国环境署 · 泰晤士河口 2100 计划')+'</a></p>'+
  '<p><a href="https://doi.org/10.5281/zenodo.19199679" target="_blank" rel="noopener">RIDGE · Khanh et al.</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>'+
  '<small>'+T('Research preview. These simulations do not provide flood forecasts or engineering design guidance.','科研预览。模拟结果不能作为实时洪水预警或工程设计依据。')+'</small>';
  $('method').showModal();$('method').scrollTop=0
@@ -670,6 +641,7 @@ new ResizeObserver(resize).observe(stage);
 if(window.innerWidth<620){layout='swipe';span=6}
 const query=new URLSearchParams(location.search);
 zh=query.get('lang')==='zh';
+if(query.get('view')==='flood')mode='flood';
 const review=query.get('view');
 if(Object.hasOwn(reviewViews,review)){
  mode='params';place=-1;[lon,lat,span]=reviewViews[review];
