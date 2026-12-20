@@ -93,7 +93,7 @@ function ui(){
  $('depthKey').hidden=!flood;
  $('swatches').innerHTML=depthColors.map(c=>'<b style="background:'+c+'"></b>').join('');
  $('ticks').innerHTML=['0','0.1','0.5','1','2','5','≥10'].map((v,i)=>'<span style="left:'+(i===6?93:i*100/7)+'%">'+v+'</span>').join('');
- $('release').textContent=flood?T('r41 · Earlier standards','r41 · 更新前的标准'):T('Updated 20 Dec 2026','2026 年 12 月 20 日更新');
+ $('release').textContent=flood?T('r42 · UP3','r42 · UP3'):T('Updated 20 Dec 2026','2026 年 12 月 20 日更新');
  $('heading').textContent=flood?T('100-year flood depth','百年一遇淹没水深'):T('Levee parameters','河段堤防参数');
  $('guide').textContent=layer===3?T('Select a cell to see which side of the levee it falls on.','点击像元查看静态分区。'):T('Select a river reach to inspect its parameters and sources.','点击河段查看参数和来源。');
  $('search').placeholder=T('Search city or reach ID','搜索城市或河段 ID');
@@ -303,10 +303,8 @@ function paint(){
  if(!flood&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-114.25)<.5&&Math.abs(lat-30.57)<.35)hint=T('Wuhan · Yangtze ~200 years, Han ~100 years. Select a reach for details.','武汉 · 长江主城段约 200 年，汉江近汇口段约 100 年。点击河段查看详情。');
  else if(!flood&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-121.47)<.45&&Math.abs(lat-31.2)<.3)hint=T('Shanghai · Four Huangpu reaches use the 1,000-year tidal proxy.','上海 · 黄浦江中下游 4 条河段采用 1,000 年防潮代理。');
  else if(!flood&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-136.69)<.32&&Math.abs(lat-35.09)<.25)hint=T('Kiso · Two main-stem reaches use a 200-year planning target.','木曾川 · 两条干流河段采用 200 年规划目标。');
- else if(london&&flood)hint=T('The r41 flood maps still use 70 years for the eight Thames reaches.','洪水图沿用 r41 模拟，泰晤士河这 8 条干流河段仍按 70 年计算。');
- else if(london&&(layer===0||layer===2))hint=T('London · Eight Thames reaches now use a 1,000-year tidal defence proxy. Tributaries are unchanged.','伦敦泰晤士河 8 条干流河段采用 1,000 年综合防护代理值。支流保持原值。');
- else if(tokyo&&flood)hint=T('The r41 flood maps use the previous Tokyo standards. The 200-year update only affects the parameter map.','洪水图沿用 r41 模拟。东京的 200 年更新仅反映在堤防参数图中。');
- else if(tokyo&&(layer===0||layer===2))hint=T('Tokyo · The planning proxy changed from 20 to 200 years on 17 reaches. Select a reach for details.','东京都有 17 条河段的规划代理值从 20 年改为 200 年。点击河段查看详情。');
+ else if(!flood&&london&&(layer===0||layer===2))hint=T('London · Eight Thames reaches now use a 1,000-year tidal defence proxy. Tributaries are unchanged.','伦敦泰晤士河 8 条干流河段采用 1,000 年综合防护代理值。支流保持原值。');
+ else if(!flood&&tokyo&&(layer===0||layer===2))hint=T('Tokyo · The planning proxy changed from 20 to 200 years on 17 reaches. Select a reach for details.','东京都有 17 条河段的规划代理值从 20 年改为 200 年。点击河段查看详情。');
  if(hint&&guide.textContent!==hint)guide.textContent=hint;
  const list=bounds(),near=view.px>17&&list.length<=44,lines=near&&view.px>24&&list.length<=32;
  const isRaster=flood||layer===3,fullDepth=near&&list.length<=12;
@@ -383,8 +381,8 @@ function reachCard(t,i){
  if(src){
   if(rid===5364655)notes.push(T('Xiamen · Yundang Lake outlet. The West Dike gate uses a 200-year tidal criterion as the model proxy. The 50-year design applies to flood control and drainage.','厦门筼筜湖出口。西堤闸挡潮设计 200 年用作本轮代理，50 年为防洪排涝设计。'));
   else if(rid===5359110)notes.push(T('Tianjin · Haihe mouth. Only the terminal reach uses the 200-year tide gate proxy. The independent estimate is not a documented river design.','天津海河口。仅出口河段采用 200 年防潮闸设计代理。独立推算值不代表文献河洪标准。'));
-  else if(thames)notes.push(T('Based on central London’s storm tide defences. River flood protection may differ. The r41 maps use 70 years here.','取自伦敦中心区的风暴潮防护标准，实际河洪防护能力可能不同。r41 洪水图仍按 70 年计算。'));
-  else if(tokyo)notes.push(T('The authors assigned this value to 17 reaches in Tokyo. The r41 flood maps still use 20 years here.','作者选用的东京都规划代理值。r41 洪水图中该河段仍按 20 年计算。'));
+  else if(thames)notes.push(T('Based on central London’s storm tide defences. River flood protection may differ.','取自伦敦中心区的风暴潮防护标准，实际河洪防护能力可能不同。'));
+  else if(tokyo)notes.push(T('The authors assigned this value to 17 reaches in Tokyo.','作者选用的东京都规划代理值。'));
   else if(huangpu)notes.push(T('Middle and lower Huangpu. The tidal protection standard may differ from the river flood standard.','黄浦江中下游采用防潮标准，纯河洪标准可能不同。'));
   else if([3783900,3785700].includes(rid))notes.push(T('St Petersburg, Neva mouth. The 1,000-year storm surge barrier design is a system proxy. River flood protection may differ. The independent estimate is 347 years.','圣彼得堡涅瓦河口采用 1,000 年防风暴潮屏障设计值作为体系代理，不代表纯河洪标准。独立推算值约为 347 年。'));
   else if([1026408,1024608,1022808].includes(rid))notes.push(rid===1026408?T('Queensborough dikes on the lower Fraser. Historical design proxy for the tidal reach.','弗雷泽河下游感潮段，采用 Queensborough 堤防历史设计代理值。'):T('Richmond, Fraser South Arm. The planning proxy accounts for river floods and coastal high water.','列治文弗雷泽河南汊，规划代理值综合考虑河洪与沿海高潮位。'));

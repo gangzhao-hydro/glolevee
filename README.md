@@ -12,7 +12,7 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
-The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,414 use documentary or system proxies, 184,958 use estimates and 783 have a flagged two-year fallback. The 100-year flood depth and area statistics still refer to the earlier r41 simulations.
+The 20 December 2026 global review updated the parameter layers and source counts. Of the 205,155 leveed reaches, 19,414 use documentary or system proxies, 184,958 use estimates and 783 have a flagged two-year fallback. The r42 maps and totals use the updated GloLevee standards and the final UP3 simulation. The no-levee and FLOPROS controls are unchanged. River and tidal protection criteria can inform the equivalent levee height. The river model does not simulate tides, storm surges or gate operation.
 
 - [Wuhan](https://gangzhao-hydro.github.io/glolevee/?view=wuhan) uses [approximate system protection](https://swj.wuhan.gov.cn/tzdt/gzdt/202602/t20260213_2729517.html) on four Yangtze reaches (200 years) and three Han reaches (100 years).
 - [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
@@ -25,9 +25,9 @@ The review filled 427 missing estimates using the existing exposure and income-g
 - Three urban Yangtze reaches at [Nantong](https://www.nantong.gov.cn/ntsrmzf/upload/185bfbe9-e59c-459e-a00b-0e4a3c9ae5fe.pdf#page=14) use the 100-year flood and tide design target. This value excludes island and sea dikes.
 - Four Han River reaches in [Seoul](https://dl.nanet.go.kr/detail/MONO1201826636) use a 200-year design flood proxy.
 
-Eight connected [River Thames reaches in Greater London](https://gangzhao-hydro.github.io/glolevee/?view=london) now use a 1,000-year proxy based on [central London’s storm tide defences](https://www.gov.uk/government/publications/thames-estuary-2100-te2100-monitoring-reviews/thames-estuary-2100-10-year-monitoring-review-2021). This 20 December 2026 update applies to the mainstem from reach 3233185 to 3243985. Protection against river flooding may differ. The proxy excludes tributaries and upstream non-tidal reaches. The r41 simulations used 70 years on the eight reaches.
+Eight connected [River Thames reaches in Greater London](https://gangzhao-hydro.github.io/glolevee/?view=london) now use a 1,000-year proxy based on [central London’s storm tide defences](https://www.gov.uk/government/publications/thames-estuary-2100-te2100-monitoring-reviews/thames-estuary-2100-10-year-monitoring-review-2021). This 20 December 2026 update applies to the mainstem from reach 3233185 to 3243985. Protection against river flooding may differ. The proxy excludes tributaries and upstream non-tidal reaches.
 
-On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting [Tokyo Metropolis](https://gangzhao-hydro.github.io/glolevee/?view=tokyo), using the [MLIT N03 prefectural boundary](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html) for 1 January 2026. The proxy applies to the full 6 arcmin reach. It does not establish achieved protection. The r41 flood maps and area totals still use the earlier 20-year value on these reaches.
+On 20 December 2026 the authors assigned a 200-year urban planning proxy to 17 leveed reaches intersecting [Tokyo Metropolis](https://gangzhao-hydro.github.io/glolevee/?view=tokyo), using the [MLIT N03 prefectural boundary](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html) for 1 January 2026. The proxy applies to the full 6 arcmin reach. It does not establish achieved protection.
 
 Depths represent a local annual exceedance probability of 1%. The maps combine local frequency estimates, so peaks can occur in different years. The common footprint contains 211,376,333 valid 30 arcsec cells across 27 source maps. At overview scales the depth layer uses the mean of positive depths within each 6 arcmin grid square. A point query always uses the original 30 arcsec value. Missing cells and valid dry cells are handled separately.
 
@@ -35,7 +35,7 @@ The parameter table covers 1,562,463 model reaches including 205,155 predicted l
 
 ## Study and sources
 
-Gang Zhao, Dai Yamazaki, Shengyu Kang, Xudong Zhou, D. N. Khanh and Yukiko Hirabayashi. *GloLevee: a global river levee parameter database with defended flood hazard maps*. ESSD manuscript, r41.
+Gang Zhao, Dai Yamazaki, Shengyu Kang, Xudong Zhou, D. N. Khanh and Yukiko Hirabayashi. *GloLevee: a global river levee parameter database with defended flood hazard maps*. ESSD manuscript, r42.
 
 The hazard layers use GloFAS v4 and CaMa-Flood-GPU simulations for 1979–2025. The geographic context uses CaMa-Flood elevation, Natural Earth boundaries and GHSL UCDB 2025 urban areas. The regional comparison uses the FLOPROS Merged riverine layer. The river-side fraction incorporates distance information derived from [RIDGE by Khanh et al.](https://doi.org/10.5281/zenodo.19199679) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The source datasets retain their respective terms. This research atlas is intended for scientific exploration. It does not provide operational flood forecasts or engineering design guidance.
 
