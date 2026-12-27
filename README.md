@@ -13,13 +13,13 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 
 ## Reading the results
 
-The 27 December 2026 update matches the additional evidence to the same 205,155 leveed reaches as r42 using the native reach IDs. The [global change map](https://gangzhao-hydro.github.io/glolevee/?view=compare&metric=change&region=world) shows the direction of change in protection return period. The value increased on 19,602 reaches, decreased on 17,691 and stayed the same on 167,862. For example, [reach 3218760](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=3218760) retained its 100-year value when its source changed.
+The 27 December 2026 update matches the additional evidence to the same 205,155 leveed reaches as r42 using the native reach IDs. The [global change map](https://gangzhao-hydro.github.io/glolevee/?view=compare&metric=change&region=world) shows the direction of change in protection return period. The value increased on 18,369 reaches, decreased on 16,753 and stayed the same on 170,033. For example, [reach 3218760](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=3218760) retained its 100-year value when its source changed.
 
 | Source | r42 | 27 December 2026 |
 | --- | ---: | ---: |
-| Reported, including plans and regional proxies | 19,414 | 41,450 |
-| Inferred | 184,958 | 162,935 |
-| Two-year fallback | 783 | 770 |
+| Reported, including plans and regional proxies | 19,414 | 38,617 |
+| Inferred | 184,958 | 165,767 |
+| Two-year fallback | 783 | 771 |
 
 The flood depth maps and inundated area totals still use the r42 UP3 simulation and the original no-levee and FLOPROS controls. They do not measure the impact of the 27 December standards update. River and tidal protection criteria can inform the equivalent levee height. The river model does not simulate tides, storm surges or gate operation.
 
@@ -27,7 +27,9 @@ The flood depth maps and inundated area totals still use the r42 UP3 simulation 
 - [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
 - Two [Kiso main-stem reaches](https://gangzhao-hydro.github.io/glolevee/?view=kiso&reach=5701149) use the [200-year planning target](https://www.cbr.mlit.go.jp/kisokaryu/kisosansen-plan/ryuiki/sanko/sanko-8.pdf#page=21).
 
-The r42 review filled 427 missing estimates using the existing exposure and income-group model. The rematch excludes documented mismatches before ranking sources within each hazard. Estimates and regional proxies can differ from local engineering assessments. For example, the urban planning proxy from the River Wey project requires further review on [Thames reach 3229585](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=3229585).
+The r42 review filled 427 missing estimates using the existing exposure and income-group model. The rematch excludes documented mismatches before ranking sources within each hazard. Estimates and regional proxies can differ from local engineering assessments. [Thames reach 3229585](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=3229585) retains the r42 estimate of 621.24 years. The [Byfleet scheme](https://www.gov.uk/government/publications/sanway-byfleet-flood-alleviation-scheme/sanway-byfleet-flood-alleviation-scheme) protects a part of the River Wey. The Cove Brook embankment also lies on a different channel.
+
+Within each hazard, city sources take priority. A city or FAO sub-basin standard applies throughout the unit unless evidence confines it to a particular project, river or district. The atlas averages applicable values of equal priority after removing duplicates. The higher of the applicable river and tidal criteria sets the merged standard. Regional proxies and planning values do not establish actual protection on individual reaches.
 
 - The two [Neva mouth reaches](https://gangzhao-hydro.github.io/glolevee/?lang=en&reach=3783900) use the [1,000-year design surge of the St Petersburg barrier](https://eprints.hrwallingford.com/id/eprint/858/1/HRPP569_The_St_Petersburg_Flood_Protection_Barrier_-_Design_and_Construction.pdf#page=3) as a system proxy. The value does not establish fluvial protection upstream.
 - Three lower Fraser reaches use a 500-year proxy from the [Queensborough perimeter dykes](https://www.newwestcity.ca/media/file/queensborough-community-plan-consolidated-april2023#page=86) and [Richmond dike plan](https://www.richmond.ca/__shared/assets/Dike_Master_Plan_Phase_357759.pdf#page=21).

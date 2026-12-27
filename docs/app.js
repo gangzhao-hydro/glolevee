@@ -107,7 +107,7 @@ function ui(){
  $('depthKey').hidden=!flood;
  $('swatches').innerHTML=depthColors.map(c=>'<b style="background:'+c+'"></b>').join('');
  $('ticks').innerHTML=['0','0.1','0.5','1','2','5','≥10'].map((v,i)=>'<span style="left:'+(i===6?93:i*100/7)+'%">'+v+'</span>').join('');
- $('release').textContent=flood?T('r42 · UP3 · 20 Dec','r42 · UP3 · 12 月 20 日'):T('Updated 27 Dec 2026','2026 年 12 月 27 日更新');
+ $('release').textContent=flood?T('r42 · UP3 · 20 Dec','r42 · UP3 · 12 月 20 日'):T('Revised 27 Dec 2026','2026 年 12 月 27 日核订');
  $('heading').textContent=flood?T('100-year flood depth','百年一遇淹没水深'):T('Levee parameters','河段堤防参数');
  $('guide').textContent=layer===3?T('Select a cell to see which side of the levee it falls on.','点击像元查看静态分区。'):T('Select a river reach to inspect its parameters and sources.','点击河段查看参数和来源。');
  $('search').placeholder=T('Search city or reach ID','搜索城市或河段 ID');
@@ -419,14 +419,12 @@ function reachCard(t,i,offset=0){
   if(rid===5364655)notes.push(T('Xiamen · Yundang Lake outlet. The West Dike gate uses a 200-year tidal criterion as the model proxy. The 50-year design applies to flood control and drainage.','厦门筼筜湖出口。西堤闸挡潮设计 200 年用作本轮代理，50 年为防洪排涝设计。'));
   else if(rid===5359110)notes.push(T('Tianjin · Haihe mouth. Only the terminal reach uses the 200-year tide gate proxy. The independent estimate is not a documented river design.','天津海河口。仅出口河段采用 200 年防潮闸设计代理。独立推算值不代表文献河洪标准。'));
   else if(thames)notes.push(T('Based on central London’s storm tide defences. River flood protection may differ.','取自伦敦中心区的风暴潮防护标准，实际河洪防护能力可能不同。'));
-  else if(tokyo)notes.push(T('The authors assigned this value to 17 reaches in Tokyo.','作者选用的东京都规划代理值。'));
-  else if(huangpu)notes.push(T('Middle and lower Huangpu. The tidal protection standard may differ from the river flood standard.','黄浦江中下游采用防潮标准，纯河洪标准可能不同。'));
+  else if(reviewNote(rid))notes.push(reviewNote(rid));
   else if([3783900,3785700].includes(rid))notes.push(T('St Petersburg, Neva mouth. The 1,000-year storm surge barrier design is a system proxy. River flood protection may differ. The independent estimate is 347 years.','圣彼得堡涅瓦河口采用 1,000 年防风暴潮屏障设计值作为体系代理，不代表纯河洪标准。独立推算值约为 347 年。'));
   else if([1026408,1024608,1022808].includes(rid))notes.push(rid===1026408?T('Queensborough dikes on the lower Fraser. Historical design proxy for the tidal reach.','弗雷泽河下游感潮段，采用 Queensborough 堤防历史设计代理值。'):T('Richmond, Fraser South Arm. The planning proxy accounts for river floods and coastal high water.','列治文弗雷泽河南汊，规划代理值综合考虑河洪与沿海高潮位。'));
   else if([5411379,5413179,5414980].includes(rid))notes.push(T('Nantong urban Yangtze dike. The planning target covers river floods and tides.','南通城区长江主江堤防洪防潮规划标准，不推及海堤和洲堤。'));
   else if([5528324,5526524,5524724,5522924].includes(rid))notes.push(T('Seoul, Han River main stem. Design high-water planning proxy.','首尔汉江干流，采用设计洪水位对应的规划代理值。'));
   else if(rid===1040924)notes.push(T('Lower Alameda Creek. Approximate historical conveyance, not a current levee certification.','阿拉米达溪下游历史行洪能力近似值，当前堤防认证情况待核。'));
-  else if(rid===3229585)notes.push(T('Urban proxy from the River Wey plan in Byfleet. Its applicability to this Thames reach needs review.','采用 Byfleet 的 Wey 河工程规划作为城市代理，对本泰晤士河段的适用性待核。'));
   else if([3537418,3539218].includes(rid))notes.push(T('Vienna Danube system proxy. Local protection can differ by bank and reach.','维也纳多瑙河体系代理，两岸及上下游实际防护能力可能不同。'));
   else if(kiso)notes.push(T('Kiso main stem. The planning target does not establish current protection.','木曾川干流规划目标，实际防护能力有待核实。'));
   else if(yangtze||han)notes.push((yangtze?T('Yangtze','长江'):T('Han River','汉江'))+T(' in Wuhan. Approximate system protection.','武汉段，采用防洪体系的近似防御能力。'));
@@ -657,13 +655,13 @@ function methods(){
  const content=zh?[
  ['河段与堤防','GloLevee 结合堤防调查、地形和土地利用等信息，识别有堤河段。参数按 CaMa-Flood 的 6 角分单元集水区计算。地图用 30 角秒代表性河线展示河道走向，实际堤线位置可能不同。'],
  ['未保护比例','根据河道至堤防的距离和洪泛区地形，估算河流侧未受保护的面积比例（levfrc）。堤后区域只是潜在受保护侧，洪水仍可能淹没该区域。'],
- ['防洪标准','优先采用适用的文献标准，缺少记录时根据洪水暴露和经济条件推算。河洪和防潮标准同时适用时，取较大值作为 levstd。缺少推算输入时回退至 2 年，并单独标记。'],
- ['版本对比','左图为 r42，右图为 2026 年 12 月 27 日更新的参数。变化图显示新版重现期减去 r42 重现期。文献标准包括规划和区域代理。百年一遇水深图仍采用 r42 的 UP3 结果。'],
+ ['防洪标准','同一灾种优先采用城市标准。城市和 FAO 子流域标准适用于区内有堤河段，明确限于局部的标准按对应范围使用。同级适用值去重后取算术均值。无适用记录时根据洪水暴露和经济条件推算。河洪和防潮标准同时适用时，取较大值作为 levstd。缺少推算输入时回退至 2 年，并单独标记。'],
+ ['版本对比','左图为 r42，右图为 2026 年 12 月 27 日核订的参数。变化图显示新版重现期减去 r42 重现期。文献标准包括规划和区域代理。百年一遇水深图仍采用 r42 的 UP3 结果。'],
  ['百年一遇水深','用 1979–2025 年 GloFAS 径流驱动 CaMa-Flood，估算年超越概率为 1% 的洪水水深。比较无堤防、FLOPROS 和 GloLevee 三种情景。概览显示有水像元的平均水深，放大后可查看 30 角秒像元。模拟不包含潮汐过程。']
  ]:[
  ['Rivers and levees','GloLevee uses levee inventories, terrain and land use to identify leveed reaches. Parameters apply to 6 arcmin CaMa-Flood unit catchments. The 30 arcsec lines trace representative river channels. Actual levees may follow different paths.'],
  ['Unprotected fraction','Channel-to-levee distances and floodplain topography determine the fraction of land on the unprotected river side (levfrc). Land behind a levee can still flood.'],
- ['Protection standard','GloLevee uses reported standards where available and estimates the rest from flood exposure and economic conditions. Where both river and tidal standards apply, the higher value sets levstd. A separate flag marks the two-year fallback for missing inputs.'],
+ ['Protection standard','City sources take priority within each hazard. City and FAO sub-basin standards cover leveed reaches in the unit unless a record has a narrower scope. Eligible values of equal rank are averaged after deduplication. Other reaches use estimates based on flood exposure and economic conditions. Where both river and tidal standards apply, the higher value sets levstd. A separate flag marks the two-year fallback for missing inputs.'],
  ['Comparing releases','The left map shows r42 and the right map shows the 27 December 2026 update. The change map shows the updated return period minus r42. Reported values include regional proxies and plans. Flood depths still use the r42 UP3 simulation.'],
  ['100-year flood depth','CaMa-Flood simulations driven by GloFAS runoff for 1979–2025 yield local flood depths with a 1% annual chance of exceedance. Compare no levees, FLOPROS and GloLevee on the same scale. The overview averages wet cells. Zoom in for 30 arcsec depths. The simulations do not model tides.']
  ];

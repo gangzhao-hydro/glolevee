@@ -33,7 +33,7 @@ function comparisonControls(){
  $('compareTools').hidden=$('versionSummary').hidden=!comparing;
  $('versions').hidden=!comparing||change;
  if(!comparing)return;
- $('release').textContent=T('r42 vs 27 Dec 2026','r42 与 12 月 27 日版');
+ $('release').textContent=T('r42 vs 27 Dec · revised','r42 与 12 月 27 日核订版');
  $('heading').textContent=T('Compare levee standards','防洪标准对比');
  $('guide').textContent=change?T('Select a reach to see the change in return period from r42.','点击河段查看新版相对 r42 的重现期变化。'):
   layout==='split'?T('Pan either map to move both. Select a reach to compare its values and sources.','两图同步缩放。点击任一侧的河段，查看两版标准与来源。'):
@@ -86,7 +86,7 @@ function compareCard(t,i,lo,la,offset){
   }
   if(t.flags[i]&8||t.flags[i]&16)notes.push(proxyNote(t.flags[i]));
   if(tideRecords[rid])notes.push(T('See Levee parameters for the individual flood and tidal criteria.','可在堤防参数页查看分灾种标准。'));
-  if(rid===3229585)notes.push(T('Urban proxy from the River Wey plan. Its applicability to this Thames reach needs review.','本段采用 Wey 河项目的城市规划代理，对泰晤士河的适用性待核。'));
+  if(reviewNote(rid))notes.push(reviewNote(rid));
  }else notes.push(T('Neither release assigns a levee standard here.','两版均未赋予堤防标准。'));
  const [x,y]=screen(lo,la);
  popup(x+offset,y,T('Reach ','河段 ')+rid,pos(lo,la),rows,notes.join(' '));
