@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>GloLevee · Global River Levee Database</title>
 <meta name="description" content="Explore levee parameters on the global river network and compare modeled 100-year flood depths with and without levees.">
-<link rel="stylesheet" href="style.css?v=20261227-lower">
+<link rel="stylesheet" href="style.css?v=20261227-atlas2">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 </head>
 <body class="param">
@@ -14,7 +14,6 @@
 <a id="brand" href="./index.html"><img width="42" height="42" src="mark.svg" alt=""><span>GloLevee<small data-en="Global River Levee Database" data-zh="全球河流堤防数据库"></small></span></a>
 <nav aria-label="Maps">
 <button id="paramsTab" aria-pressed="true"><i data-icon="layers"></i><span data-en="Levee parameters" data-zh="堤防参数"></span></button>
-<button id="compareTab" aria-pressed="false"><i data-icon="panes"></i><span data-en="Compare standards" data-zh="标准对比"></span></button>
 <button id="floodTab" aria-pressed="false"><i data-icon="water"></i><span data-en="Flood comparison" data-zh="洪水对比"></span></button>
 </nav>
 <div class="extras"><button id="help"><i data-icon="book"></i><span data-en="Methods" data-zh="数据与方法"></span></button><button id="lang"><i data-icon="language"></i><span data-en="中文" data-zh="English"></span></button></div>
@@ -31,17 +30,8 @@
 </div>
 <div id="paramTools" hidden><div id="layers" class="scroll"></div><label class="picker compactLayer"><i data-icon="layers"></i><select id="variable"></select><i data-icon="down"></i></label><p id="layerDescription"></p></div>
 <div id="frame">
-<div id="compareTools" hidden>
-<div id="compareLayers" class="scroll">
-<button id="compareStd" data-en="Standard" data-zh="防洪标准"></button>
-<button id="compareSource" data-en="Source" data-zh="标准来源"></button>
-<button id="compareChange" data-en="Change map" data-zh="变化图"></button>
-</div>
-<div id="compareLegend" class="keyList"></div>
-</div>
 <div id="stage">
 <canvas id="map" tabindex="0" role="application" aria-describedby="guide"></canvas>
-<div id="versions" hidden><span>r42</span><span data-en="Updated" data-zh="新版"></span></div>
 
 <div id="left" class="scenario"><b></b><select id="a"></select><i data-icon="down"></i></div>
 <div id="right" class="scenario"><b></b><select id="b"></select><i data-icon="down"></i></div>
@@ -57,15 +47,8 @@
 <div class="status"><div id="depthKey"><strong data-en="Depth (m)" data-zh="水深（米）"></strong><div class="ramp"><div id="swatches"></div><div id="ticks"></div></div></div><div id="context"></div><span id="coord"></span><label><input type="checkbox" id="labels" checked><span data-en="Place names" data-zh="地名"></span></label></div>
 </div>
 </section>
-<section class="summary" id="versionSummary" hidden>
-<div class="versionColumns">
-<div><h2 data-en="Change in return period" data-zh="重现期变化"></h2><div id="changeTotals"></div></div>
-<div><h2 data-en="Reported standards" data-zh="文献标准覆盖率"></h2><div id="coverage"></div></div>
-</div>
-<p id="compareNote"></p>
-</section>
-<section class="summary" id="compare">
-<div class="summaryHead"><div><h2 data-en="Inundated area" data-zh="淹没面积"></h2><p data-en="r42 UP3 · 100-year flood · Water depth ≥ 0.10 m" data-zh="r42 UP3 · 百年一遇洪水 · 水深 ≥ 0.10 米"></p></div><label class="picker"><i data-icon="globe"></i><select id="scope"></select><i data-icon="down"></i></label></div>
+<section class="summary" id="floodSummary" hidden>
+<div class="summaryHead"><div><h2 data-en="Inundated area" data-zh="淹没面积"></h2><p data-en="20 Dec 2026 · 100-year flood · Water depth ≥ 0.10 m" data-zh="2026 年 12 月 20 日 · 百年一遇洪水 · 水深 ≥ 0.10 米"></p></div><label class="picker"><i data-icon="globe"></i><select id="scope"></select><i data-icon="down"></i></label></div>
 <div class="stats"><div id="bars"></div><div id="change"></div></div>
 <p class="fine" id="scopeNote"></p>
 </section>
@@ -77,12 +60,11 @@
 <footer><div class="wrap foot"><div><strong>GloLevee</strong> <span data-en="Gang Zhao et al. · ESSD manuscript" data-zh="赵刚等 · ESSD 论文稿"></span></div><span>CaMa-Flood · GloFAS v4 · GHSL · Natural Earth</span><button id="info" data-en="Data &amp; methods" data-zh="数据与方法"></button></div></footer>
 <dialog id="method"><div class="dialoghead"><h2 data-en="Data &amp; methods" data-zh="数据与方法"></h2><button id="closeHelp" aria-label="Close"><i data-icon="x"></i></button></div><article id="notes"></article></dialog>
 <noscript>This local atlas requires JavaScript.</noscript>
-<script src="data/catalog.js?v=20261227-lower"></script>
+<script src="data/catalog.js?v=20261227-atlas2"></script>
 <script src="data/labels.js"></script>
-<script src="resources.js?v=20261227-lower"></script>
-<script src="data/criteria.js?v=20261227-lower"></script>
-<script src="scope.js?v=20261227-lower"></script>
-<script src="comparison.js?v=20261227-lower"></script>
-<script src="app.js?v=20261227-lower"></script>
+<script src="resources.js?v=20261227-atlas2"></script>
+<script src="data/criteria.js?v=20261227-atlas2"></script>
+<script src="scope.js?v=20261227-atlas2"></script>
+<script src="app.js?v=20261227-atlas2"></script>
 </body>
 </html>

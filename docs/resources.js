@@ -40,7 +40,7 @@ function atlas(k,z){
  try{
   const bytes=Uint8Array.from(atob(z),c=>c.charCodeAt(0));
   const pipe=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  new Response(pipe).arrayBuffer().then(buf=>k==='reference'?unpackReference(buf):k==='mini'?new Uint16Array(buf):k.startsWith('r')?unpack(buf):new Uint8Array(buf)).then(cb.resolve,cb.reject);
+  new Response(pipe).arrayBuffer().then(buf=>k==='mini'?new Uint16Array(buf):k.startsWith('r')?unpack(buf):new Uint8Array(buf)).then(cb.resolve,cb.reject);
  }catch(e){cb.reject(e)}
 }
 function fetchPart(k){
@@ -51,7 +51,7 @@ function fetchPart(k){
   const s=document.createElement('script');callbacks.set(k,{resolve,reject});
   s.onerror=()=>{callbacks.delete(k);reject(Error(k));s.remove()};
   s.onload=()=>{s.remove();if(callbacks.delete(k))reject(Error(k))};
-  const version=(k==='mini'||k==='reference'||/^r[0-9]+$/.test(k))?'?v=20261227-lower':/^(depth|water|[dw][0-9]+)$/.test(k)?'?v=20261220-r42up3':'';
+  const version=(k==='mini'||/^r[0-9]+$/.test(k))?'?v=20261227-lower':/^(depth|water|[dw][0-9]+)$/.test(k)?'?v=20261220-r42up3':'';
   s.src='data/'+k+'.js'+version;document.head.append(s);
  });
 }
@@ -66,7 +66,7 @@ function load(k){
  const promise=fetchPart(k).then(v=>{
   store.set(k,v);
   if(store.size>130)for(let old of store.keys()){
-    if(!['world','water','mini','reference'].includes(old)&&!visible.has(old)){store.delete(old);break}
+    if(!['world','water','mini'].includes(old)&&!visible.has(old)){store.delete(old);break}
   }
   return v;
  }).finally(()=>waiting.delete(k));

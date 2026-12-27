@@ -2,7 +2,7 @@
 // Notes for selected reaches in the 27 December spatial review.
 const scopeByReach=new Map();
 for(const [ids,en,cn] of [
- [[3229585],"Thames main stem. The River Wey project at Byfleet and the Cove Brook embankment were excluded. This is the r42 estimate, upstream of the London tidal proxy.","泰晤士河干流。已剔除 Byfleet 的 Wey 河方案和 Cove Brook 堤防，恢复 r42 推算值。本段不属于伦敦感潮防护段。"],
+ [[3229585],"Thames main stem. The River Wey project at Byfleet and the Cove Brook embankment were excluded. This reach uses an exposure-based estimate upstream of the London tidal defences.","泰晤士河干流。已剔除 Byfleet 的 Wey 河方案和 Cove Brook 堤防，采用暴露推算值。本段不属于伦敦感潮防护段。"],
  [[5292550,5294350,5297950,5299750,5301551],"Yellow River main stem. The Liutun sluice criterion applies to the Jindi River.","黄河干流。柳屯闸所在金堤河的标准不适用于本段。"],
  [[5332098,5332099,5332100,5332101,5333898,5333899,5333901,5333902,5333903,5335699,5335702,5337499,5337500],"Beijing. Planning target for the six central districts, used as an urban proxy.","北京城六区防洪规划目标，按城区代理。"],
  [[5330298,5332097,5335697,5335698],"Beijing. Changping planning criteria apply here.","北京昌平。采用当地规划标准。"],

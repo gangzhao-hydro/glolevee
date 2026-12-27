@@ -32,6 +32,17 @@ const desc=()=>[T('levstd · Merged return period in years','levstd · 融合防
 const pal=[['#559cca','#2a81a9','#147b74','#ddb13e','#d67339','#a53248'],['#204b91','#357fb1','#50b8b3','#eab956','#ce653b','#963939'],['#067d6e','#4483c0','#c66832'],['#cf7a33']];
 const srcColors=pal[2];
 const cuts=[[5,10,25,50,100],[.05,.1,.25,.5,.75]];
+// Global overview stores log10(return period) in units of 0.0001.
+const logCuts=[6990,10000,13979,16990,20000];
+function overviewBin(code){
+ let i=0;
+ while(i<logCuts.length&&code>=logCuts[i])i++;
+ return i;
+}
+function proxyNote(flag){
+ return flag&8?(flag&16?T('Regional proxy averaged across different standards.','区域代理，按多个标准取算术均值。'):T('Regional proxy. Local protection may vary.','区域代理，河段实际防护可能有差异。')):
+ flag&16?T('Mean of multiple eligible standards.','采用多个适用标准的算术均值。'):'';
+}
 function bucket(type,source,frac,std){
  if(type===2)return source===6?2:source===1?1:0;
  const value=type===1?frac:std;let i=0;
@@ -67,14 +78,8 @@ function refreshView(selected=pin){
  hidePop();
  ui();
  if(!selected?.t||mode==='flood')return;
- const token=seq;
- const draw=()=>{
-  if(seq!==token)return;
-  view=plan();
-  reachCard(selected.t,selected.i);
- };
- if(mode==='compare'&&!store.has('reference'))load('reference').then(draw,failure);
- else draw();
+ view=plan();
+ reachCard(selected.t,selected.i);
 }
 function setLayout(t){
  if(layout===t)return;
@@ -89,7 +94,7 @@ function summary(){
  const label=scenarios();
  $('bars').innerHTML=values.map((v,i)=>'<div class="row"><span>'+label[i]+'</span><div class="track"><b style="background:'+colors[i]+';width:'+v/Math.max(...values)*100+'%"></b></div><strong>'+(v/mult).toFixed(2)+' <small>'+units+'</small></strong></div>').join('');
  $('change').innerHTML='<strong>'+(change<0?'−':'+')+Math.abs(change).toFixed(2)+'%</strong><p>'+T('Change in flooded area for '+label[right]+' relative to '+label[left].toLowerCase().replace('flopros','FLOPROS').replace('glolevee','GloLevee')+'.',label[right]+' 相对'+label[left]+'的淹没面积变化。')+'</p>';
- $('scopeNote').textContent=T('Depth and area use r42 UP3, before the 27 December standards update. Totals include permanent water and stay fixed as you pan or zoom.','水深和面积采用更新前的 r42 UP3 结果，未使用 12 月 27 日新版标准。统计保留永久水体，平移和缩放不改变总量。');
+ $('scopeNote').textContent=T('Depths and areas use the 20 December simulation. The 27 December standards have yet to be applied to these maps. Totals include permanent water and stay fixed as you pan or zoom.','水深和淹没面积采用 12 月 20 日模拟结果，尚未反映 12 月 27 日更新的防洪标准。统计保留永久水体，平移和缩放不改变总量。');
  $('sourceKey').innerHTML=sourceLabels().map((v,i)=>{
   const f=[catalog.leveed-catalog.sources.B-catalog.sources.fallback_2yr,catalog.sources.B,catalog.sources.fallback_2yr][i];
   document.querySelectorAll('.parts div')[i].style.cssText='width:'+100*f/catalog.leveed+'%;background:'+srcColors[i];
@@ -101,18 +106,17 @@ function ui(){
  document.documentElement.lang=zh?'zh-CN':'en';
  document.querySelectorAll('[data-en]').forEach(e=>e.textContent=zh?e.dataset.zh:e.dataset.en);
  document.body.classList.toggle('param',mode==='params');
- document.body.classList.toggle('swiping',paired()&&!split);
+ document.body.classList.toggle('swiping',flood&&!split);
  $('floodTab').setAttribute('aria-pressed',flood);$('paramsTab').setAttribute('aria-pressed',mode==='params');
  document.body.classList.toggle('depth',flood);
  $('depthKey').hidden=!flood;
  $('swatches').innerHTML=depthColors.map(c=>'<b style="background:'+c+'"></b>').join('');
  $('ticks').innerHTML=['0','0.1','0.5','1','2','5','≥10'].map((v,i)=>'<span style="left:'+(i===6?93:i*100/7)+'%">'+v+'</span>').join('');
- $('release').textContent=flood?T('r42 · UP3 · 20 Dec','r42 · UP3 · 12 月 20 日'):T('27 Dec · Lower rivers','12 月 27 日下游核订');
+ $('release').textContent=flood?T('20 Dec 2026 · UP3','2026 年 12 月 20 日 · UP3'):T('27 Dec 2026','2026 年 12 月 27 日');
  $('heading').textContent=flood?T('100-year flood depth','百年一遇淹没水深'):T('Levee parameters','河段堤防参数');
  $('guide').textContent=layer===3?T('Select a cell to see which side of the levee it falls on.','点击像元查看静态分区。'):T('Select a river reach to inspect its parameters and sources.','点击河段查看参数和来源。');
  $('search').placeholder=T('Search city or reach ID','搜索城市或河段 ID');
- if(flood)$('guide').textContent=split?T('Both maps use the same depth scale. Select a point to compare water depths.','两图采用同一水深色标，点击地图可比较三个情景的水深和左右差值。'):T('Drag the divider to compare water depths. Select a point for values in metres.','左右拖动分界线，点击地图读取同一像元的水深和差值，单位为米。');
- comparisonControls();
+ if(flood)$('guide').textContent=T('These depths come from the previous simulation and do not reflect the 27 December standards.','水深图来自上次模拟，尚未反映 12 月 27 日更新的防洪标准。');
  $('guide').dataset.defaultText=$('guide').textContent;
  const titles={search:$('search').placeholder,split:T('Side by side','并排对照'),swipe:T('Swipe','卷帘对照'),plus:T('Zoom in','放大'),minus:T('Zoom out','缩小'),home:T('Reset view','重置视图'),fullscreen:T('Toggle full map','切换全屏'),divider:split?T('Synchronized maps','两图联动'):T('Drag to compare','拖动对比'),map:$('heading').textContent,a:T('Left scenario','左侧情景'),b:T('Right scenario','右侧情景'),scope:T('Reporting area','统计范围'),closeHelp:T('Close','关闭'),closePop:T('Close','关闭')};
  for(const [k,v] of Object.entries(titles))name(k,v);
@@ -120,7 +124,7 @@ function ui(){
  $('divider').tabIndex=split?-1:0;
  $('divider').setAttribute('role',split?'img':'slider');
  if(!split){$('divider').setAttribute('aria-valuemin',5);$('divider').setAttribute('aria-valuemax',95)}else for(let a of ['min','max','now'])$('divider').removeAttribute('aria-value'+a);
- $('paramTools').hidden=mode!=='params';$('compare').hidden=!flood;$('network').hidden=mode!=='params';
+ $('paramTools').hidden=mode!=='params';$('floodSummary').hidden=!flood;$('network').hidden=mode!=='params';
  setSelect('region',[...presets.map(p=>p[+zh])],place);
  const tmp=new Option(T('Map views','选择区域'),'-1');tmp.disabled=true;$('region').append(tmp);$('region').value=String(place);
  name('region',T('Map views','地图区域'));name('variable',T('Parameter','参数图层'));setSelect('variable',layers(),layer);
@@ -137,7 +141,7 @@ function ui(){
  summary();update();
 }
 function plan(){
- const split=paired()&&layout==='split';
+ const split=mode==='flood'&&layout==='split';
  const w=split?W/2:W;
  span=Math.min(360,Math.max(.26,span));
  const px=span===360?Math.min(w/span,H/153):w/span,cos=Math.max(.24,Math.cos(lat*Math.PI/180));
@@ -227,32 +231,18 @@ function walk(tile,i,op){
 function drawLine(t,i,path){
  walk(t,i,(x,y,start)=>{if(start)path.moveTo(x,y);else path.lineTo(x,y);if(t.count[i]===1)path.lineTo(x+.15,y)})
 }
-function network(near,panel){
- const comparing=mode==='compare',old=comparing&&!panel,change=comparing&&metric==='change';
- const ref=comparing?request('reference'):null;
- if(comparing&&!ref)return;
- const type=comparing?(metric==='source'?2:0):layer;
- const palette=change?deltaColors:pal[type],batches=palette.map(()=>[new Path2D(),new Path2D(),new Path2D()]),plain=new Path2D();
+function network(near){
+ const type=layer,palette=pal[type],batches=palette.map(()=>[new Path2D(),new Path2D(),new Path2D()]),plain=new Path2D();
  const width=Math.min(4,Math.max(1.5,view.px*.016));
  ctx.lineJoin='round';ctx.lineCap='round';
  if(!near){
   const a=request('mini');if(!a)return;
   const r=Math.max(1.35,view.px*.115);
-  // Draw changes on top of the unchanged network at overview scales.
-  const changed=[];
   for(let j=0;j<a.length;j+=5){
    const x=((a[j]+.5)/120-180-view.x)*view.px,y=(view.y-90+(a[j+1]+.5)/120)*view.py;
    if(x<-3||x>view.w+3||y<-3||y>H+3)continue;
-   const v=old?ref.overview[j/5]:-1;
-   const b=change?(v<0?1:1+Math.sign(ref.after[v]-ref.before[v])):
-    v>=0?bucket(type,ref.src[v],0,Math.fround(ref.before[v])):
-    type===0?overviewBin(a[j+3]):bucket(type,a[j+4],a[j+2]/10000,0);
-   if(change&&b!==1){changed.push(x,y,b);continue}
+   const b=type===0?overviewBin(a[j+3]):bucket(type,a[j+4],a[j+2]/10000,0);
    ctx.fillStyle=palette[b];ctx.fillRect(x-r/2,y-r/2,r,r)
-  }
-  for(let j=0;j<changed.length;j+=3){
-   ctx.fillStyle=palette[changed[j+2]];
-   ctx.fillRect(changed[j]-r/2,changed[j+1]-r/2,r,r)
   }
   return
  }
@@ -262,12 +252,10 @@ function network(near,panel){
   for(let i=0;i<tile.n;i++){
    if(!tile.count[i])continue;
    const src=tile.src[i],area=tile.area[i];
-   if(!src&&(comparing||view.px<85&&area<Math.max(250,150000/view.px)))continue;
+   if(!src&&view.px<85&&area<Math.max(250,150000/view.px))continue;
    const j=tile.offset[i],x=tile.x[j]/120-180-view.x,y=view.y-90+tile.y[j]/120;
    if(x<-1||x>span+1||y<-1||y>view.height+1)continue;
-   const v=old&&src?ref.byId.get(tile.id[i]):undefined;
-   const b=change?(v===undefined?1:1+Math.sign(ref.after[v]-ref.before[v])):
-    v===undefined?bucket(type,src,tile.frac[i],tile.std[i]):bucket(type,ref.src[v],tile.frac[i],Math.fround(ref.before[v]));
+   const b=bucket(type,src,tile.frac[i],tile.std[i]);
    const path=!src?plain:batches[b][area>=50000?2:area>=3000?1:0];
    drawLine(tile,i,path)
   }
@@ -275,8 +263,7 @@ function network(near,panel){
  ctx.strokeStyle='#8faab7';ctx.lineWidth=Math.max(.7,width*.45);ctx.stroke(plain);
  for(let level=0;level<3;level++){
   ctx.lineWidth=width*(.8+.32*level);
-  for(const i of change?[1,0,2]:palette.keys()){
-   ctx.lineWidth=width*(.8+.32*level)*(change&&i===1?.6:1);
+  for(const i of palette.keys()){
    ctx.strokeStyle=palette[i];ctx.stroke(batches[i][level])
   }
  }
@@ -339,25 +326,25 @@ function paint(){
  else if(mode==='params'&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-121.47)<.45&&Math.abs(lat-31.2)<.3)hint=T('Shanghai · Four Huangpu reaches use the 1,000-year tidal proxy.','上海 · 黄浦江中下游 4 条河段采用 1,000 年防潮代理。');
  else if(mode==='params'&&(layer===0||layer===2)&&span<=2.3&&Math.abs(lon-136.69)<.32&&Math.abs(lat-35.09)<.25)hint=T('Kiso · Two main-stem reaches use a 200-year planning target.','木曾川 · 两条干流河段采用 200 年规划目标。');
  else if(mode==='params'&&london&&(layer===0||layer===2))hint=T('London · Eight Thames reaches use a 1,000-year tidal defence proxy.','伦敦泰晤士河 8 条干流河段采用 1,000 年防潮代理值。');
- else if(mode==='params'&&tokyo&&(layer===0||layer===2))hint=T('Tokyo · The planning proxy changed from 20 to 200 years on 17 reaches. Select a reach for details.','东京都有 17 条河段的规划代理值从 20 年改为 200 年。点击河段查看详情。');
+ else if(mode==='params'&&tokyo&&(layer===0||layer===2))hint=T('Tokyo · 17 reaches use the 200-year planning proxy. Select a reach for details.','东京都有 17 条河段采用 200 年规划代理值。点击河段查看详情。');
  if(hint&&guide.textContent!==hint)guide.textContent=hint;
  const list=bounds(),near=view.px>17&&list.length<=44,lines=near&&view.px>24&&list.length<=32;
  const isRaster=flood||(mode==='params'&&layer===3),fullDepth=near&&list.length<=12;
  ctx.setTransform(dpi,0,0,dpi,0,0);
- const panels=paired()?2:1;
+ const panels=flood?2:1;
  for(let p=0;p<panels;p++){
-  const start=!p?0:split?view.w:cut,end=p===0&&paired()?(split?view.w:cut):W;
+  const start=!p?0:split?view.w:cut,end=p===0&&flood?(split?view.w:cut):W;
   ctx.save();ctx.beginPath();ctx.rect(start,0,end-start,H);ctx.clip();
   if(p&&split)ctx.translate(view.w,0);
   base(near,list);
   if(flood)renderDepth(p?right:left,fullDepth,list);
   else if(isRaster)water(3,near,list);
-  else network(lines,p);
+  else network(lines);
   admin();placeNames();drawPin();
 
   ctx.restore()
  }
- if(!split&&paired())$('divider').setAttribute('aria-valuenow',Math.round(ratio*100));
+ if(!split&&flood)$('divider').setAttribute('aria-valuenow',Math.round(ratio*100));
  $('stage').style.setProperty('--split',(split?50:ratio*100)+'%');
  $('loading').hidden=![...visible].some(k=>waiting.has(k));
  $('plus').disabled=span<=.26;$('minus').disabled=span>=360;
@@ -366,7 +353,7 @@ function paint(){
  $('scale').firstElementChild.style.width=best/km+'px';
  $('scale').lastElementChild.textContent=best<1?(best*1000+' m'):best+' km';
  const res=isRaster?(near&&view.px>=56?T('30″ grid','30″ 网格'):T('Overview · darker areas have more coverage','概览 · 颜色越深表示覆盖比例越高')):(lines?T('30″ representative river traces','30″ 代表性河线'):T('Leveed reaches · zoom in for river traces','有堤河段概览 · 放大查看河道线'));
- const detail=mode==='params'&&layer===3?T('Static partition','静态分区'):mode==='compare'?T('Leveed reaches · 6′','有堤河段 · 6′'):T('6′ parameters','6′ 参数');
+ const detail=mode==='params'&&layer===3?T('Static partition','静态分区'):T('6′ parameters','6′ 参数');
  const html=flood?'<span>'+(fullDepth?T('30″ grid · all positive depths','30″ 网格 · 全部正水深'):T('Mean depth of wet cells · 6′ overview','6′ 概览 · 有水像元平均水深'))+'</span>':'<strong>'+detail+'</strong><span class="sep">·</span><span>'+res+'</span>';
  if($('context').innerHTML!==html)$('context').innerHTML=html;
  if(mode==='params'){
@@ -383,11 +370,10 @@ function popup(x,y,title,caption,rows,foot){
  box.style.left=Math.max(10,Math.min(W-w-10,x+w+26<W?x+16:x-w-16))+'px';
  box.style.top=Math.max(10,Math.min(H-h-10,y-h/2))+'px';box.scrollTop=0;update()
 }
-function reachCard(t,i,offset=0){
+function reachCard(t,i){
  const j=t.offset[i]+(t.count[i]>>1),lo=t.x[j]/120-180,la=90-t.y[j]/120;
  const src=t.src[i],flag=t.flags[i];
  pin={x:lo,y:la,t,i};
- if(mode==='compare'){compareCard(t,i,lo,la,offset);return}
  const tokyo=tokyoReaches.has(t.id[i]);
  const rid=t.id[i],thames=thamesReaches.has(rid),huangpu=huangpuTidal.has(rid),kiso=kisoReaches.has(rid),yangtze=wuhanYangtze.has(rid),han=wuhanHan.has(rid);
  let srcName=[T('Not applicable','无标准'),T('Inferred','推算'),T('Urban study','城市文献'),'FAO','GRDC',T('FLOPROS search','FLOPROS 复搜'),sourceLabels()[2]][src];
@@ -434,7 +420,7 @@ function reachCard(t,i,offset=0){
   if([5292674,5294474].includes(rid))notes.push(T('The trained Shenzhen River channel has 50-year protection. The 200-year municipal target is a plan.','深圳河已治理段防洪能力为 50 年。200 年为规划目标。'));
   if(rid===5366452)notes.push(T('Shixun gate design at the Tongan outlet. The 200-year check is separate.','同安石浔水闸按设计值取用，另有 200 年校核值。'));
   if(rid===1958875)notes.push(T('Mystic River floodwall proposal for 2070. The gate and pump design is separate.','Mystic 河口采用 2070 年情景拟建防洪墙标准。闸泵另有设计要求。'));
-  if(tide)notes.push(T('The r42 simulation excludes tidal forcing and gate operations.','r42 模拟未考虑潮汐边界或闸门操作。'));
+  if(tide)notes.push(T('The river model excludes tidal forcing and gate operations.','河流模型未考虑潮汐边界或闸门操作。'));
   if(flag&2)notes.push(T('Mainstem proxy.','主干代理。'));
   if(src===6)notes.push(T('Two years assigned because inputs were missing.','输入缺失，标准回退为 2 年。'));
   if(t.std[i]<2)notes.push(T('The hydraulic conversion uses a two-year minimum.','水力换算采用 2 年下限。'));
@@ -445,13 +431,12 @@ function reachCard(t,i,offset=0){
 async function byID(id){
  hidePop();const token=seq;
  const k=Math.floor(id/180000)+36*Math.floor(id%1800/100);
- if(mode==='compare')await load('reference');
  const t=has.r.has(k)?await load('r'+k):null;
  if(token!==seq)return;
  const i=t?t.id.indexOf(id):-1;
  if(i<0){notify(T('Reach ID not found in the CaMa network.','CaMa 河网中未找到该河段 ID。'));return}
  const j=t.offset[i]+(t.count[i]>>1);
- if(mode!=='compare')mode='params';if(layer===3)layer=0;
+ mode='params';if(layer===3)layer=0;
  lon=t.x[j]/120-180;lat=90-t.y[j]/120;span=1.4;place=-1;ui();view=plan();reachCard(t,i);
 }
 async function inspect(x,y){
@@ -484,17 +469,13 @@ async function inspect(x,y){
  if(view.px<=24||bounds().length>32){
   lon=lo;lat=la;span=Math.min(9,span/3);place=-1;highlight();update();return;
  }
- const offset=view.split&&x>=view.w?view.w:0;
- x-=offset;
- if(mode==='compare')await load('reference');
- if(token!==seq)return;
  const candidates=bounds(1).filter(o=>has.r.has(o.k)&&x>=o.x-view.px-22&&x<=o.x+11*view.px+22&&y>=o.y-view.py-22&&y<=o.y+11*view.py+22);
  const data=await Promise.all(candidates.map(o=>load('r'+o.k)));
  if(token!==seq)return;
  let best=17**2,chosen;
  for(const t of data){
   for(let i=0;i<t.n;i++){
-   if(!t.count[i]||(!t.src[i]&&(mode==='compare'||view.px<85&&t.area[i]<Math.max(250,150000/view.px))))continue;
+   if(!t.count[i]||(!t.src[i]&&view.px<85&&t.area[i]<Math.max(250,150000/view.px)))continue;
    const j=t.offset[i];
    if(Math.abs(t.x[j]/120-180-lo)>1.1||Math.abs(90-t.y[j]/120-la)>1.1)continue;
    let a,b;
@@ -508,7 +489,7 @@ async function inspect(x,y){
    })
   }
  }
- if(chosen)reachCard(...chosen,offset);else notify(T('Select a visible river line or search for a reach ID.','请点击可见的河道线，或搜索河段 ID。'))
+ if(chosen)reachCard(...chosen);else notify(T('Select a visible river line or search for a reach ID.','请点击可见的河道线，或搜索河段 ID。'))
 }
 function failure(){notify(T('Unable to read that tile. Check the data folder.','读图失败，请检查数据目录。'))}
 function moveTo(x,y,width){
@@ -656,14 +637,12 @@ function methods(){
  ['河段与堤防','GloLevee 结合堤防调查、地形和土地利用等信息，识别有堤河段。参数按 CaMa-Flood 的 6 角分单元集水区计算。地图用 30 角秒代表性河线展示河道走向，实际堤线位置可能不同。'],
  ['未保护比例','根据河道至堤防的距离和洪泛区地形，估算河流侧未受保护的面积比例（levfrc）。堤后区域只是潜在受保护侧，洪水仍可能淹没该区域。'],
  ['防洪标准','同一灾种优先采用城市标准。城市和 FAO 子流域标准适用于区内有堤河段，明确限于局部的标准按对应范围使用。同级适用值去重后取算术均值。无适用记录时根据洪水暴露和经济条件推算。河洪和防潮标准同时适用时，取较大值作为 levstd。缺少推算输入时回退至 2 年，并单独标记。'],
- ['版本对比','左图为 r42，右图为 12 月 27 日下游核订的参数。变化图显示新版重现期减去 r42 重现期。文献标准包括规划和区域代理。百年一遇水深图仍采用 r42 的 UP3 结果。'],
- ['百年一遇水深','用 1979–2025 年 GloFAS 径流驱动 CaMa-Flood，估算年超越概率为 1% 的洪水水深。比较无堤防、FLOPROS 和 GloLevee 三种情景。概览显示有水像元的平均水深，放大后可查看 30 角秒像元。模拟不包含潮汐过程。']
+ ['百年一遇水深','水深图和淹没面积均来自 12 月 20 日的模拟，尚未反映 12 月 27 日更新的参数。用 1979–2025 年 GloFAS 径流驱动 CaMa-Flood，估算年超越概率为 1% 的洪水水深。比较无堤防、FLOPROS 和 GloLevee 三种情景。概览显示有水像元的平均水深，放大后可查看 30 角秒像元。模拟不包含潮汐过程。']
  ]:[
  ['Rivers and levees','GloLevee uses levee inventories, terrain and land use to identify leveed reaches. Parameters apply to 6 arcmin CaMa-Flood unit catchments. The 30 arcsec lines trace representative river channels. Actual levees may follow different paths.'],
  ['Unprotected fraction','Channel-to-levee distances and floodplain topography determine the fraction of land on the unprotected river side (levfrc). Land behind a levee can still flood.'],
  ['Protection standard','City sources take priority within each hazard. City and FAO sub-basin standards cover leveed reaches in the unit unless a record has a narrower scope. Eligible values of equal rank are averaged after deduplication. Other reaches use estimates based on flood exposure and economic conditions. Where both river and tidal standards apply, the higher value sets levstd. A separate flag marks the two-year fallback for missing inputs.'],
- ['Comparing releases','The left map shows r42 and the right map shows the 27 December downstream review. The change map shows the updated return period minus r42. Reported values include regional proxies and plans. Flood depths still use the r42 UP3 simulation.'],
- ['100-year flood depth','CaMa-Flood simulations driven by GloFAS runoff for 1979–2025 yield local flood depths with a 1% annual chance of exceedance. Compare no levees, FLOPROS and GloLevee on the same scale. The overview averages wet cells. Zoom in for 30 arcsec depths. The simulations do not model tides.']
+ ['100-year flood depth','The maps and area totals show the 20 December simulation. They do not reflect the 27 December parameter update. CaMa-Flood simulations driven by GloFAS runoff for 1979–2025 yield local flood depths with a 1% annual chance of exceedance. Compare no levees, FLOPROS and GloLevee on the same scale. The overview averages wet cells. Zoom in for 30 arcsec depths. The simulations do not model tides.']
  ];
  $('notes').innerHTML=content.map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join('')+
  '<p><a href="https://doi.org/10.5281/zenodo.19199679" target="_blank" rel="noopener">RIDGE · Khanh et al.</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>'+
@@ -683,8 +662,6 @@ if(window.innerWidth<620){layout='swipe';span=6}
 const query=new URLSearchParams(location.search);
 zh=query.get('lang')==='zh';
 if(query.get('view')==='flood')mode='flood';
-if(query.get('view')==='compare')mode='compare';
-if(['source','change'].includes(query.get('metric')))metric=query.get('metric');
 if(query.get('layout')==='swipe')layout='swipe';
 if(query.get('layout')==='split')layout='split';
 if(query.get('region')==='world'){place=0;[lon,lat,span]=presets[0].slice(2)}
