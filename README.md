@@ -11,14 +11,23 @@ Explore the Global River Levee Database and compare simulated 100-year flood dep
 - **[Flood comparison](https://gangzhao-hydro.github.io/glolevee/?view=flood)** shows 100-year water depths. Compare no levees, FLOPROS and GloLevee side by side or with the swipe divider. Select a cell to read all three depths and the difference between the two panels.
 - The map shows all positive depths. Inundated area totals include permanent water and use a threshold of 0.10 m.
 
+## Downstream review, 27 December 2026
+
+The latest review covers the final 500 km of model paths at 104 marine outlets draining at least 100,000 km², with a longer trace on the Yellow River. It corrected 37 previously identified mismatches and reviewed replacement sources. On the reviewed downstream paths, applicable city and FAO evidence has priority within each flood type. The review retains separate river, tidal and joint criteria. A system rating or design target may differ from the protection achieved at a particular point.
+
+- [Yellow River at Kaifeng](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=5294350) shows a system planning target.
+- [Columbia at Longview](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=1024638) uses the mean of a 500-year north-bank design and a 100-year south-bank threshold.
+- [Nile, Rosetta branch](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=3785985) retains the exposure-based estimate.
+- [Thurrock](https://gangzhao-hydro.github.io/glolevee/?reach=3249385) uses a tidal defence proxy.
+
 ## Reading the results
 
-The 27 December 2026 update matches the additional evidence to the same 205,155 leveed reaches as r42 using the native reach IDs. The [global change map](https://gangzhao-hydro.github.io/glolevee/?view=compare&metric=change&region=world) shows the direction of change in protection return period. The value increased on 18,369 reaches, decreased on 16,753 and stayed the same on 170,033. For example, [reach 3218760](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=3218760) retained its 100-year value when its source changed.
+The 27 December 2026 update matches the additional evidence to the same 205,155 leveed reaches as r42 using the native reach IDs. The [global change map](https://gangzhao-hydro.github.io/glolevee/?view=compare&metric=change&region=world) shows the direction of change in protection return period. The value increased on 18,401 reaches, decreased on 16,756 and stayed the same on 169,998. For example, [reach 3218760](https://gangzhao-hydro.github.io/glolevee/?view=compare&reach=3218760) retained its 100-year value when its source changed.
 
 | Source | r42 | 27 December 2026 |
 | --- | ---: | ---: |
-| Reported, including plans and regional proxies | 19,414 | 38,617 |
-| Inferred | 184,958 | 165,767 |
+| Reported, including plans and regional proxies | 19,414 | 38,643 |
+| Inferred | 184,958 | 165,741 |
 | Two-year fallback | 783 | 771 |
 
 The flood depth maps and inundated area totals still use the r42 UP3 simulation and the original no-levee and FLOPROS controls. They do not measure the impact of the 27 December standards update. River and tidal protection criteria can inform the equivalent levee height. The river model does not simulate tides, storm surges or gate operation.

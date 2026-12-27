@@ -33,7 +33,7 @@ function comparisonControls(){
  $('compareTools').hidden=$('versionSummary').hidden=!comparing;
  $('versions').hidden=!comparing||change;
  if(!comparing)return;
- $('release').textContent=T('r42 vs 27 Dec · revised','r42 与 12 月 27 日核订版');
+ $('release').textContent=T('r42 vs 27 Dec · rivers','r42 与 12 月 27 日下游核订版');
  $('heading').textContent=T('Compare levee standards','防洪标准对比');
  $('guide').textContent=change?T('Select a reach to see the change in return period from r42.','点击河段查看新版相对 r42 的重现期变化。'):
   layout==='split'?T('Pan either map to move both. Select a reach to compare its values and sources.','两图同步缩放。点击任一侧的河段，查看两版标准与来源。'):

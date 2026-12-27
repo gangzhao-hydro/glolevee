@@ -107,7 +107,7 @@ function ui(){
  $('depthKey').hidden=!flood;
  $('swatches').innerHTML=depthColors.map(c=>'<b style="background:'+c+'"></b>').join('');
  $('ticks').innerHTML=['0','0.1','0.5','1','2','5','≥10'].map((v,i)=>'<span style="left:'+(i===6?93:i*100/7)+'%">'+v+'</span>').join('');
- $('release').textContent=flood?T('r42 · UP3 · 20 Dec','r42 · UP3 · 12 月 20 日'):T('Revised 27 Dec 2026','2026 年 12 月 27 日核订');
+ $('release').textContent=flood?T('r42 · UP3 · 20 Dec','r42 · UP3 · 12 月 20 日'):T('27 Dec · Lower rivers','12 月 27 日下游核订');
  $('heading').textContent=flood?T('100-year flood depth','百年一遇淹没水深'):T('Levee parameters','河段堤防参数');
  $('guide').textContent=layer===3?T('Select a cell to see which side of the levee it falls on.','点击像元查看静态分区。'):T('Select a river reach to inspect its parameters and sources.','点击河段查看参数和来源。');
  $('search').placeholder=T('Search city or reach ID','搜索城市或河段 ID');
@@ -656,13 +656,13 @@ function methods(){
  ['河段与堤防','GloLevee 结合堤防调查、地形和土地利用等信息，识别有堤河段。参数按 CaMa-Flood 的 6 角分单元集水区计算。地图用 30 角秒代表性河线展示河道走向，实际堤线位置可能不同。'],
  ['未保护比例','根据河道至堤防的距离和洪泛区地形，估算河流侧未受保护的面积比例（levfrc）。堤后区域只是潜在受保护侧，洪水仍可能淹没该区域。'],
  ['防洪标准','同一灾种优先采用城市标准。城市和 FAO 子流域标准适用于区内有堤河段，明确限于局部的标准按对应范围使用。同级适用值去重后取算术均值。无适用记录时根据洪水暴露和经济条件推算。河洪和防潮标准同时适用时，取较大值作为 levstd。缺少推算输入时回退至 2 年，并单独标记。'],
- ['版本对比','左图为 r42，右图为 2026 年 12 月 27 日核订的参数。变化图显示新版重现期减去 r42 重现期。文献标准包括规划和区域代理。百年一遇水深图仍采用 r42 的 UP3 结果。'],
+ ['版本对比','左图为 r42，右图为 12 月 27 日下游核订的参数。变化图显示新版重现期减去 r42 重现期。文献标准包括规划和区域代理。百年一遇水深图仍采用 r42 的 UP3 结果。'],
  ['百年一遇水深','用 1979–2025 年 GloFAS 径流驱动 CaMa-Flood，估算年超越概率为 1% 的洪水水深。比较无堤防、FLOPROS 和 GloLevee 三种情景。概览显示有水像元的平均水深，放大后可查看 30 角秒像元。模拟不包含潮汐过程。']
  ]:[
  ['Rivers and levees','GloLevee uses levee inventories, terrain and land use to identify leveed reaches. Parameters apply to 6 arcmin CaMa-Flood unit catchments. The 30 arcsec lines trace representative river channels. Actual levees may follow different paths.'],
  ['Unprotected fraction','Channel-to-levee distances and floodplain topography determine the fraction of land on the unprotected river side (levfrc). Land behind a levee can still flood.'],
  ['Protection standard','City sources take priority within each hazard. City and FAO sub-basin standards cover leveed reaches in the unit unless a record has a narrower scope. Eligible values of equal rank are averaged after deduplication. Other reaches use estimates based on flood exposure and economic conditions. Where both river and tidal standards apply, the higher value sets levstd. A separate flag marks the two-year fallback for missing inputs.'],
- ['Comparing releases','The left map shows r42 and the right map shows the 27 December 2026 update. The change map shows the updated return period minus r42. Reported values include regional proxies and plans. Flood depths still use the r42 UP3 simulation.'],
+ ['Comparing releases','The left map shows r42 and the right map shows the 27 December downstream review. The change map shows the updated return period minus r42. Reported values include regional proxies and plans. Flood depths still use the r42 UP3 simulation.'],
  ['100-year flood depth','CaMa-Flood simulations driven by GloFAS runoff for 1979–2025 yield local flood depths with a 1% annual chance of exceedance. Compare no levees, FLOPROS and GloLevee on the same scale. The overview averages wet cells. Zoom in for 30 arcsec depths. The simulations do not model tides.']
  ];
  $('notes').innerHTML=content.map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join('')+
