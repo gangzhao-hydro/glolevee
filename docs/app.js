@@ -94,7 +94,7 @@ function summary(){
  const label=scenarios();
  $('bars').innerHTML=values.map((v,i)=>'<div class="row"><span>'+label[i]+'</span><div class="track"><b style="background:'+colors[i]+';width:'+v/Math.max(...values)*100+'%"></b></div><strong>'+(v/mult).toFixed(2)+' <small>'+units+'</small></strong></div>').join('');
  $('change').innerHTML='<strong>'+(change<0?'−':'+')+Math.abs(change).toFixed(2)+'%</strong><p>'+T('Change in flooded area for '+label[right]+' relative to '+label[left].toLowerCase().replace('flopros','FLOPROS').replace('glolevee','GloLevee')+'.',label[right]+' 相对'+label[left]+'的淹没面积变化。')+'</p>';
- $('scopeNote').textContent=T('Depths and areas use the 20 December simulation. The 27 December standards have yet to be applied to these maps. Totals include permanent water and stay fixed as you pan or zoom.','水深和淹没面积采用 12 月 20 日模拟结果，尚未反映 12 月 27 日更新的防洪标准。统计保留永久水体，平移和缩放不改变总量。');
+ $('scopeNote').textContent=T('The three scenarios share a common footprint across nine return periods. Totals include permanent water and stay fixed as you pan or zoom.','水深和淹没面积按三个情景、九个重现期的共同有效范围统计。统计保留永久水体，平移和缩放不改变总量。');
  $('sourceKey').innerHTML=sourceLabels().map((v,i)=>{
   const f=[catalog.leveed-catalog.sources.B-catalog.sources.fallback_2yr,catalog.sources.B,catalog.sources.fallback_2yr][i];
   document.querySelectorAll('.parts div')[i].style.cssText='width:'+100*f/catalog.leveed+'%;background:'+srcColors[i];
@@ -112,11 +112,11 @@ function ui(){
  $('depthKey').hidden=!flood;
  $('swatches').innerHTML=depthColors.map(c=>'<b style="background:'+c+'"></b>').join('');
  $('ticks').innerHTML=['0','0.1','0.5','1','2','5','≥10'].map((v,i)=>'<span style="left:'+(i===6?93:i*100/7)+'%">'+v+'</span>').join('');
- $('release').textContent=flood?T('20 Dec 2026 · UP3','2026 年 12 月 20 日 · UP3'):T('27 Dec 2026','2026 年 12 月 27 日');
+ $('release').textContent=flood?T('UP3 · 27 Dec standards','UP3 · 12 月 27 日参数'):T('27 Dec 2026','2026 年 12 月 27 日');
  $('heading').textContent=flood?T('100-year flood depth','百年一遇淹没水深'):T('Levee parameters','河段堤防参数');
  $('guide').textContent=layer===3?T('Select a cell to see which side of the levee it falls on.','点击像元查看静态分区。'):T('Select a river reach to inspect its parameters and sources.','点击河段查看参数和来源。');
  $('search').placeholder=T('Search city or reach ID','搜索城市或河段 ID');
- if(flood)$('guide').textContent=T('These depths come from the previous simulation and do not reflect the 27 December standards.','水深图来自上次模拟，尚未反映 12 月 27 日更新的防洪标准。');
+ if(flood)$('guide').textContent=T('Select a location to compare water depths. GloLevee uses the 27 December reach standards.','点击地图比较三个情景的水深。GloLevee 采用 12 月 27 日更新的河段标准。');
  $('guide').dataset.defaultText=$('guide').textContent;
  const titles={search:$('search').placeholder,split:T('Side by side','并排对照'),swipe:T('Swipe','卷帘对照'),plus:T('Zoom in','放大'),minus:T('Zoom out','缩小'),home:T('Reset view','重置视图'),fullscreen:T('Toggle full map','切换全屏'),divider:split?T('Synchronized maps','两图联动'):T('Drag to compare','拖动对比'),map:$('heading').textContent,a:T('Left scenario','左侧情景'),b:T('Right scenario','右侧情景'),scope:T('Reporting area','统计范围'),closeHelp:T('Close','关闭'),closePop:T('Close','关闭')};
  for(const [k,v] of Object.entries(titles))name(k,v);
@@ -637,12 +637,12 @@ function methods(){
  ['河段与堤防','GloLevee 结合堤防调查、地形和土地利用等信息，识别有堤河段。参数按 CaMa-Flood 的 6 角分单元集水区计算。地图用 30 角秒代表性河线展示河道走向，实际堤线位置可能不同。'],
  ['未保护比例','根据河道至堤防的距离和洪泛区地形，估算河流侧未受保护的面积比例（levfrc）。堤后区域只是潜在受保护侧，洪水仍可能淹没该区域。'],
  ['防洪标准','同一灾种优先采用城市标准。城市和 FAO 子流域标准适用于区内有堤河段，明确限于局部的标准按对应范围使用。同级适用值去重后取算术均值。无适用记录时根据洪水暴露和经济条件推算。河洪和防潮标准同时适用时，取较大值作为 levstd。缺少推算输入时回退至 2 年，并单独标记。'],
- ['百年一遇水深','水深图和淹没面积均来自 12 月 20 日的模拟，尚未反映 12 月 27 日更新的参数。用 1979–2025 年 GloFAS 径流驱动 CaMa-Flood，估算年超越概率为 1% 的洪水水深。比较无堤防、FLOPROS 和 GloLevee 三种情景。概览显示有水像元的平均水深，放大后可查看 30 角秒像元。模拟不包含潮汐过程。']
+ ['百年一遇水深','GloLevee 水深图和淹没面积采用 12 月 27 日更新的河段防洪标准和第三轮堤高。用 1979–2025 年 GloFAS 径流驱动 CaMa-Flood，估算年超越概率为 1% 的洪水水深。比较无堤防、FLOPROS 和 GloLevee 三种情景。概览显示有水像元的平均水深，放大后可查看 30 角秒像元。模拟不包含潮汐过程。']
  ]:[
  ['Rivers and levees','GloLevee uses levee inventories, terrain and land use to identify leveed reaches. Parameters apply to 6 arcmin CaMa-Flood unit catchments. The 30 arcsec lines trace representative river channels. Actual levees may follow different paths.'],
  ['Unprotected fraction','Channel-to-levee distances and floodplain topography determine the fraction of land on the unprotected river side (levfrc). Land behind a levee can still flood.'],
  ['Protection standard','City sources take priority within each hazard. City and FAO sub-basin standards cover leveed reaches in the unit unless a record has a narrower scope. Eligible values of equal rank are averaged after deduplication. Other reaches use estimates based on flood exposure and economic conditions. Where both river and tidal standards apply, the higher value sets levstd. A separate flag marks the two-year fallback for missing inputs.'],
- ['100-year flood depth','The maps and area totals show the 20 December simulation. They do not reflect the 27 December parameter update. CaMa-Flood simulations driven by GloFAS runoff for 1979–2025 yield local flood depths with a 1% annual chance of exceedance. Compare no levees, FLOPROS and GloLevee on the same scale. The overview averages wet cells. Zoom in for 30 arcsec depths. The simulations do not model tides.']
+ ['100-year flood depth','GloLevee depths and inundated areas use the 27 December reach standards and the third levee-height update. CaMa-Flood simulations driven by GloFAS runoff for 1979–2025 yield local flood depths with a 1% annual chance of exceedance. Compare no levees, FLOPROS and GloLevee on the same scale. The overview averages wet cells. Zoom in for 30 arcsec depths. The simulations do not model tides.']
  ];
  $('notes').innerHTML=content.map(([k,v])=>'<h3>'+k+'</h3><p>'+v+'</p>').join('')+
  '<p><a href="https://doi.org/10.5281/zenodo.19199679" target="_blank" rel="noopener">RIDGE · Khanh et al.</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>'+

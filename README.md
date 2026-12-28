@@ -29,7 +29,7 @@ The atlas shows the 27 December 2026 protection standards for 205,155 leveed rea
 | Inferred | 165,741 |
 | Two-year fallback | 771 |
 
-The flood depth maps and inundated area totals still use the 20 December UP3 simulation and the original no-levee and FLOPROS controls. They do not measure the impact of the 27 December standards update. River and tidal protection criteria can inform the equivalent levee height. The river model does not simulate tides, storm surges or gate operation.
+The GloLevee depth and area layers use the third levee-height update with the 27 December 2026 reach standards. The no-levee and FLOPROS simulations are unchanged. River and tidal protection criteria can inform the equivalent levee height. The river model does not simulate tides, storm surges or gate operation.
 
 - [Wuhan](https://gangzhao-hydro.github.io/glolevee/?view=wuhan) uses [approximate system protection](https://swj.wuhan.gov.cn/tzdt/gzdt/202602/t20260213_2729517.html) on four Yangtze reaches (200 years) and three Han reaches (100 years).
 - [Shanghai](https://gangzhao-hydro.github.io/glolevee/?view=shanghai) uses a [1,000-year tidal proxy](https://swj.sh.gov.cn/swyw/20240812/5d55065d81ab4d2299cb718f0349dcd8.html) on four middle and lower Huangpu reaches. Fluvial protection may differ.
